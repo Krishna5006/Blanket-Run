@@ -1,8 +1,9 @@
 // Main layout component with navigation - Blanket Run style
 
 import { ReactNode, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
+import { useAuth } from '@/contexts/AuthContext';
 import characterIcon from '@/assets/icons/character.png';
 import { FallingSnowflakes } from './FallingSnowflakes';
 import { LoadSampleDataModal } from './LoadSampleDataModal';
@@ -24,8 +25,15 @@ const navItems = [
 
 export function Layout({ children }: LayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOutUser } = useAuth();
   const [showSampleDataModal, setShowSampleDataModal] = useState(false);
   const [sampleDataLoaded, setSampleDataLoaded] = useState(mockDataService.isSampleDataLoaded());
+
+  async function handleSignOut() {
+    await signOutUser();
+    navigate('/auth');
+  }
 
   async function handleLoadSampleData() {
     const response = await mockDataService.loadSampleData();
@@ -92,22 +100,40 @@ export function Layout({ children }: LayoutProps) {
               })}
             </nav>
 
-            {/* Load/Remove Sample Data Button */}
-            {!sampleDataLoaded ? (
+            {/* User Info & Actions */}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              {/* User Name */}
+              {user && (
+                <span className="text-xs text-gray-600 font-medium hidden md:block">
+                  {user.name}
+                </span>
+              )}
+
+              {/* Load/Remove Sample Data Button */}
+              {!sampleDataLoaded ? (
+                <button
+                  onClick={() => setShowSampleDataModal(true)}
+                  className="retro-button bg-br-yellow px-3 py-2 font-display text-xs uppercase"
+                >
+                  SAMPLE DATA
+                </button>
+              ) : (
+                <button
+                  onClick={handleRemoveSampleData}
+                  className="retro-button bg-br-red px-3 py-2 font-display text-xs uppercase text-white"
+                >
+                  REMOVE DATA
+                </button>
+              )}
+
+              {/* Sign Out Button */}
               <button
-                onClick={() => setShowSampleDataModal(true)}
-                className="retro-button bg-br-yellow px-4 py-2 font-display text-xs uppercase flex-shrink-0"
+                onClick={handleSignOut}
+                className="retro-button bg-gray-700 px-3 py-2 font-display text-xs uppercase text-white hover:bg-gray-800"
               >
-                SAMPLE DATA
+                SIGN OUT
               </button>
-            ) : (
-              <button
-                onClick={handleRemoveSampleData}
-                className="retro-button bg-br-red px-4 py-2 font-display text-xs uppercase flex-shrink-0 text-white"
-              >
-                REMOVE DATA
-              </button>
-            )}
+            </div>
           </div>
         </div>
       </header>
