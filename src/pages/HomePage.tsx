@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { dataService } from '@/services';
 import { Snowflake } from '@/components/Snowflake';
-import { PinkCharacter } from '@/components/PinkCharacter';
 
 // Import pixel art icons
 import characterIcon from '@/assets/icons/character.png';
@@ -127,13 +126,12 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Pixel Art Characters - Both larger */}
+          {/* Pixel Art Character */}
           <div className="flex gap-8 items-end flex-shrink-0">
-            <PinkCharacter size={320} className="transform hover:scale-105 transition-transform" />
             <img 
               src={characterIcon} 
               alt="Delivery character" 
-              className="w-80 h-80 object-contain transform hover:scale-105 transition-transform" 
+              className="w-96 h-96 object-contain transform hover:scale-105 transition-transform" 
               style={{ imageRendering: 'pixelated' }} 
             />
           </div>

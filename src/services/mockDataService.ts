@@ -182,6 +182,21 @@ class MockDataService implements DataService {
   private activityLog: ActivityLogEntry[] = [];
   private volunteers: Volunteer[] = JSON.parse(JSON.stringify(sampleVolunteers));
   private sampleDataLoaded: boolean = false;
+  
+  private readonly STORAGE_KEY = 'blanket-run-sample-data-loaded';
+
+  constructor() {
+    // Check if sample data was loaded before
+    const loaded = localStorage.getItem(this.STORAGE_KEY);
+    if (loaded === 'true') {
+      this.sampleDataLoaded = true;
+      // Auto-load sample data if it was previously loaded
+      this.donations = JSON.parse(JSON.stringify(sampleDonations));
+      this.shelterRequests = JSON.parse(JSON.stringify(sampleShelterRequests));
+      this.claims = JSON.parse(JSON.stringify(sampleClaims));
+      this.activityLog = JSON.parse(JSON.stringify(sampleActivityLog));
+    }
+  }
 
   // Helper to simulate API delay (disabled for instant loading)
   private async delay(ms: number = 0): Promise<void> {
@@ -596,6 +611,9 @@ class MockDataService implements DataService {
     this.claims = JSON.parse(JSON.stringify(sampleClaims));
     this.activityLog = JSON.parse(JSON.stringify(sampleActivityLog));
     this.sampleDataLoaded = true;
+    
+    // Persist the state
+    localStorage.setItem(this.STORAGE_KEY, 'true');
 
     return { success: true };
   }
@@ -606,6 +624,9 @@ class MockDataService implements DataService {
     this.claims = [];
     this.activityLog = [];
     this.sampleDataLoaded = false;
+    
+    // Clear the persisted state
+    localStorage.removeItem(this.STORAGE_KEY);
 
     return { success: true };
   }
