@@ -80,8 +80,8 @@ export function DeliveryStatusPage() {
     );
   }
 
-  // Show first active claim's detail
-  const activeClaim = activeClaims[0];
+  // Show ALL active claims, not just the first one
+  const activeClaimsToShow = activeClaims;
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -100,11 +100,19 @@ export function DeliveryStatusPage() {
         </div>
       )}
 
-      {activeClaim && (
-        <div className="mb-8">
-          <h1 className="text-4xl font-display font-black uppercase text-br-navy mb-2">
-            Run BR-{activeClaim.id.substring(1, 4)}
-          </h1>
+      <h1 className="text-4xl font-display font-black uppercase text-br-navy mb-2">
+        My Delivery
+      </h1>
+      <p className="text-br-navy/70 mb-6">
+        {activeClaims.length} active run{activeClaims.length !== 1 ? 's' : ''} · {completedClaims.length} completed
+      </p>
+
+      {/* Active Claims - Show ALL */}
+      {activeClaimsToShow.map((activeClaim, index) => (
+        <div key={activeClaim.id} className="mb-8">
+          <h2 className="text-2xl font-display font-black uppercase text-br-navy mb-2">
+            Run BR-{activeClaim.id.substring(1, 4)} {index === 0 && activeClaims.length > 1 && '(Latest)'}
+          </h2>
           <p className="text-br-navy/70 mb-6">
             {activeClaim.quantity} {formatItemType(activeClaim.itemType)} · {activeClaim.donorName.split(' ')[0]} to {activeClaim.shelterName.split(' ')[0]} · volunteer: Dev (sample)
           </p>
@@ -218,7 +226,7 @@ export function DeliveryStatusPage() {
             </div>
           </div>
         </div>
-      )}
+      ))}
 
       {/* Completed Claims */}
       {completedClaims.length > 0 && (
