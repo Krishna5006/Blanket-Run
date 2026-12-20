@@ -71,7 +71,7 @@ export function DeliveryStatusPage() {
   if (claims.length === 0) {
     return (
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white border-4 border-black p-12 text-center">
+        <div className="retro-card bg-white p-12 text-center">
           <div className="text-6xl mb-4">✅</div>
           <h3 className="text-xl font-display font-bold mb-2">No delivery runs yet</h3>
           <p className="text-gray-600 mb-4">Claim a run to get started!</p>
@@ -87,7 +87,7 @@ export function DeliveryStatusPage() {
     <div className="max-w-4xl mx-auto">
       {/* Error State */}
       {error && (
-        <div className="bg-br-red/10 border-4 border-br-red text-br-red px-6 py-4 mb-6 font-display">
+        <div className="retro-card bg-br-red/10 border-br-red text-br-red px-6 py-4 mb-6 font-display">
           <div className="flex items-center justify-between">
             <span>{error}</span>
             <button
@@ -110,7 +110,7 @@ export function DeliveryStatusPage() {
           </p>
 
           {/* Progress Steps */}
-          <div className="bg-white border-4 border-black p-6 mb-6">
+          <div className="retro-card bg-white p-6 mb-6">
             <div className="grid grid-cols-3 gap-4">
               {/* Step 1: Claimed */}
               <div className="text-center">
@@ -152,7 +152,7 @@ export function DeliveryStatusPage() {
           {/* Pickup and Drop-off Cards */}
           <div className="grid md:grid-cols-2 gap-6 mb-6">
             {/* Pickup */}
-            <div className="bg-white border-4 border-black p-5">
+            <div className="retro-card bg-white p-5">
               <div className="text-xs font-display font-bold uppercase tracking-wide mb-3">
                 PICKUP
               </div>
@@ -170,7 +170,7 @@ export function DeliveryStatusPage() {
             </div>
 
             {/* Drop-off */}
-            <div className="bg-white border-4 border-black p-5">
+            <div className="retro-card bg-white p-5">
               <div className="text-xs font-display font-bold uppercase tracking-wide mb-3">
                 DROP-OFF
               </div>
@@ -184,7 +184,7 @@ export function DeliveryStatusPage() {
           </div>
 
           {/* Action Buttons */}
-          <div className="bg-white border-4 border-black p-5">
+          <div className="retro-card bg-white p-5">
             <div className="flex gap-3">
               {canConfirmPickup(activeClaim) && (
                 <>
@@ -228,7 +228,7 @@ export function DeliveryStatusPage() {
           </h2>
           <div className="space-y-3">
             {completedClaims.map(claim => (
-              <div key={claim.id} className="bg-white border-4 border-black p-4">
+              <div key={claim.id} className="retro-card bg-white p-4">
                 <div className="flex items-center gap-4">
                   <img src={getItemTypeIcon(claim.itemType)} alt={claim.itemType} className="w-8 h-8 object-contain" />
                   <div className="flex-1">
@@ -239,7 +239,7 @@ export function DeliveryStatusPage() {
                       {claim.donorName} → {claim.shelterName}
                     </div>
                   </div>
-                  <div className="px-3 py-1 bg-br-green border-2 border-black text-xs font-display font-bold uppercase text-white">
+                  <div className="retro-badge px-3 py-1 bg-br-green text-xs font-display font-bold uppercase text-white">
                     DELIVERED
                   </div>
                 </div>

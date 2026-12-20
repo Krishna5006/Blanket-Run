@@ -102,19 +102,19 @@ export function HomePage() {
             <div className="flex flex-wrap gap-4 mb-6">
               <button
                 onClick={() => navigate('/claim')}
-                className="bg-br-orange border-4 border-black px-6 py-3 font-display text-sm uppercase hover:bg-opacity-90 transition-colors"
+                className="bg-br-orange retro-button px-6 py-3 font-display text-sm uppercase"
               >
                 Claim a run
               </button>
               <button
                 onClick={() => navigate('/add-donation')}
-                className="bg-white border-4 border-black px-6 py-3 font-display text-sm uppercase hover:bg-gray-100 transition-colors"
+                className="bg-white retro-button px-6 py-3 font-display text-sm uppercase"
               >
                 I have items
               </button>
               <button
                 onClick={() => navigate('/add-shelter-request')}
-                className="bg-white border-4 border-black px-6 py-3 font-display text-sm uppercase hover:bg-gray-100 transition-colors"
+                className="bg-white retro-button px-6 py-3 font-display text-sm uppercase"
               >
                 We need items
               </button>
@@ -129,7 +129,7 @@ export function HomePage() {
 
         {/* Stats Cards - Single Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white border-4 border-black p-5">
+          <div className="bg-white retro-card p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="font-display text-5xl">{stats.itemsReady}</div>
               <img src={clothingIcon} alt="Items ready" className="w-12 h-12 object-contain" style={{ imageRendering: 'pixelated' }} />
@@ -139,7 +139,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="bg-white border-4 border-black p-5">
+          <div className="bg-white retro-card p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="font-display text-5xl">{stats.itemsNeeded}</div>
               <img src={capIcon} alt="Items needed" className="w-12 h-12 object-contain" style={{ imageRendering: 'pixelated' }} />
@@ -149,7 +149,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="bg-white border-4 border-black p-5">
+          <div className="bg-white retro-card p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="font-display text-5xl">{stats.runsInProgress}</div>
               <img src={snowflakeIcon} alt="Runs in progress" className="w-12 h-12 object-contain" style={{ imageRendering: 'pixelated' }} />
@@ -159,7 +159,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="bg-white border-4 border-black p-5">
+          <div className="bg-white retro-card p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="font-display text-5xl">{stats.itemsDelivered}</div>
               <img src={blanketIcon} alt="Items delivered" className="w-12 h-12 object-contain" style={{ imageRendering: 'pixelated' }} />
@@ -178,7 +178,7 @@ export function HomePage() {
         </h2>
         
         <div className="grid md:grid-cols-3 gap-6">
-          <div className="bg-white border-4 border-black p-6">
+          <div className="bg-white retro-card p-6">
             <div className="font-pixel text-xs uppercase tracking-wide text-br-royal mb-3">
               Level 1
             </div>
@@ -188,7 +188,7 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="bg-white border-4 border-black p-6">
+          <div className="bg-white retro-card p-6">
             <div className="font-pixel text-xs uppercase tracking-wide text-br-royal mb-3">
               Level 2
             </div>
@@ -198,7 +198,7 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="bg-white border-4 border-black p-6">
+          <div className="bg-white retro-card p-6">
             <div className="font-pixel text-xs uppercase tracking-wide text-br-royal mb-3">
               Level 3
             </div>

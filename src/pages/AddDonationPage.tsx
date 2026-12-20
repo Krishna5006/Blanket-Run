@@ -151,13 +151,13 @@ export function AddDonationPage() {
       </p>
 
       {error && (
-        <div className="bg-br-red/10 border-3 border-br-red text-br-red px-4 py-3 mb-6 font-medium">
+        <div className="retro-card bg-br-red/10 border-br-red text-br-red px-4 py-3 mb-6 font-medium">
           {error}
         </div>
       )}
 
       <form onSubmit={handleSubmit}>
-        <div className="bg-white border-4 border-black p-6 space-y-6">
+        <div className="retro-card bg-white p-6 space-y-6">
           {/* Section 1 */}
           <div>
             <h2 className="font-display font-bold text-lg mb-4">1 · Who you are</h2>
@@ -235,7 +235,7 @@ export function AddDonationPage() {
                 <button
                   type="button"
                   onClick={addItemType}
-                  className="bg-white border-4 border-black px-5 py-2 font-display text-sm font-bold uppercase hover:bg-gray-100"
+                  className="retro-button bg-white px-5 py-2 font-display text-sm font-bold uppercase hover:bg-gray-100"
                 >
                   + Add item type
                 </button>

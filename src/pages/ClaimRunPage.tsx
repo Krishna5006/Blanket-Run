@@ -138,7 +138,7 @@ export function ClaimRunPage() {
   if (donations.length === 0 || shelterRequests.length === 0) {
     return (
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white border-4 border-black p-12 text-center">
+        <div className="retro-card bg-white p-12 text-center">
           <img src={characterIcon} alt="No runs" className="w-24 h-24 object-contain mx-auto mb-4 opacity-50" />
           <h3 className="text-xl font-display font-bold mb-2">No runs available</h3>
           <p className="text-gray-600">
@@ -159,7 +159,7 @@ export function ClaimRunPage() {
       </p>
 
       {error && (
-        <div className="bg-br-red/10 border-3 border-br-red text-br-red px-4 py-3 mb-6 font-medium">
+        <div className="retro-card bg-br-red/10 border-br-red text-br-red px-4 py-3 mb-6 font-medium">
           {error}
         </div>
       )}
@@ -202,7 +202,7 @@ export function ClaimRunPage() {
                     setQuantity(Math.min(1, item.available));
                     setSelectedShelterId('');
                   }}
-                  className={`w-full border-4 border-black p-4 text-left transition-colors ${
+                  className={`retro-card w-full p-4 text-left transition-colors ${
                     selectedItemType === item.type
                       ? 'bg-br-orange/20'
                       : 'bg-white hover:bg-gray-50'
@@ -219,7 +219,7 @@ export function ClaimRunPage() {
                       </div>
                     </div>
                     {selectedItemType === item.type && (
-                      <div className="px-3 py-1 bg-br-orange border-2 border-black text-xs font-display font-bold uppercase">
+                      <div className="retro-badge px-3 py-1 bg-br-orange text-xs font-display font-bold uppercase">
                         CHOSEN
                       </div>
                     )}
@@ -259,7 +259,7 @@ export function ClaimRunPage() {
                         key={shelter.id}
                         type="button"
                         onClick={() => setSelectedShelterId(shelter.id)}
-                        className={`w-full border-4 border-black p-4 text-left transition-colors ${
+                        className={`retro-card w-full p-4 text-left transition-colors ${
                           selectedShelterId === shelter.id
                             ? 'bg-br-green/20'
                             : 'bg-white hover:bg-gray-50'
@@ -274,7 +274,7 @@ export function ClaimRunPage() {
                             </div>
                           </div>
                           {selectedShelterId === shelter.id && (
-                            <div className="px-3 py-1 bg-br-green border-2 border-black text-xs font-display font-bold uppercase text-white">
+                            <div className="retro-badge px-3 py-1 bg-br-green text-xs font-display font-bold uppercase text-white">
                               CHOSEN
                             </div>
                           )}
@@ -295,7 +295,7 @@ export function ClaimRunPage() {
             <h2 className="text-2xl font-display font-black mb-4">How many?</h2>
 
             {selectedItemType && (
-              <div className="bg-white border-4 border-black p-6">
+              <div className="retro-card bg-white p-6">
                 <div className="flex items-center justify-center gap-4 mb-4">
                   <button
                     type="button"

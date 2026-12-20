@@ -37,4 +37,45 @@
   .font-body {
     font-family: 'Inter', system-ui, sans-serif;
   }
+
+  /* 3D pop-out effect for cards */
+  .retro-card {
+    border: 4px solid #000;
+    box-shadow: 8px 8px 0 0 rgba(0, 0, 0, 1);
+    transition: all 0.1s ease;
+  }
+
+  .retro-card:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 6px 6px 0 0 rgba(0, 0, 0, 1);
+  }
+
+  /* 3D effect for buttons */
+  .retro-button {
+    border: 4px solid #000;
+    box-shadow: 6px 6px 0 0 rgba(0, 0, 0, 1);
+    transition: all 0.1s ease;
+  }
+
+  .retro-button:hover:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 1);
+  }
+
+  .retro-button:active:not(:disabled) {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 1);
+  }
+
+  /* Smaller 3D effect for badges */
+  .retro-badge {
+    border: 3px solid #000;
+    box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 1);
+  }
+
+  /* Inset effect for inputs */
+  .retro-input {
+    border: 3px solid #000;
+    box-shadow: inset 4px 4px 0 0 rgba(0, 0, 0, 0.1);
+  }
 }

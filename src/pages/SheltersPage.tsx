@@ -48,12 +48,12 @@ export function SheltersPage() {
     <div className="max-w-6xl mx-auto">
       {/* Error State */}
       {error && (
-        <div className="bg-br-red/10 border-4 border-br-red text-br-red px-6 py-4 mb-6 font-display">
+        <div className="retro-card bg-br-red/10 border-br-red text-br-red px-6 py-4 mb-6 font-display">
           <div className="flex items-center justify-between">
             <span>{error}</span>
             <button
               onClick={() => loadShelterRequests()}
-              className="ml-4 bg-br-red text-white px-4 py-2 border-2 border-black font-bold uppercase text-sm hover:bg-opacity-90"
+              className="retro-button ml-4 bg-br-red text-white px-4 py-2 font-bold uppercase text-sm hover:bg-opacity-90"
             >
               Retry
             </button>
@@ -76,7 +76,7 @@ export function SheltersPage() {
         </div>
         <button
           onClick={() => navigate('/add-shelter-request')}
-          className="bg-br-orange border-4 border-black px-5 py-2.5 font-display text-sm font-bold uppercase hover:bg-opacity-90 transition-colors whitespace-nowrap"
+          className="retro-button bg-br-orange px-5 py-2.5 font-display text-sm font-bold uppercase hover:bg-opacity-90 transition-colors whitespace-nowrap"
         >
           + Post a request
         </button>
@@ -84,13 +84,13 @@ export function SheltersPage() {
 
       {/* Shelter Requests Grid */}
       {shelterRequests.length === 0 ? (
-        <div className="bg-white border-4 border-black p-12 text-center">
+        <div className="retro-card bg-white p-12 text-center">
           <div className="text-6xl mb-4">🏠</div>
           <h3 className="text-xl font-display font-bold mb-2">No shelter requests yet</h3>
           <p className="text-gray-600 mb-4">Be the first to post a request!</p>
           <button
             onClick={() => navigate('/add-shelter-request')}
-            className="bg-br-orange border-4 border-black px-5 py-2.5 font-display text-sm font-bold uppercase"
+            className="retro-button bg-br-orange px-5 py-2.5 font-display text-sm font-bold uppercase"
           >
             Post first request
           </button>
@@ -106,7 +106,7 @@ export function SheltersPage() {
             }, 0);
 
             return (
-              <div key={request.id} className="bg-white border-4 border-black p-5">
+              <div key={request.id} className="retro-card bg-white p-5">
                 {/* Header */}
                 <h3 className="font-display font-bold text-lg mb-1">
                   {request.shelterName}
@@ -168,7 +168,7 @@ export function SheltersPage() {
 
                 <button
                   onClick={() => navigate('/claim', { state: { shelterId: request.id } })}
-                  className="w-full bg-br-royal border-4 border-black py-2.5 font-display text-sm font-bold uppercase text-white hover:bg-opacity-90 transition-colors"
+                  className="retro-button w-full bg-br-royal py-2.5 font-display text-sm font-bold uppercase text-white hover:bg-opacity-90 transition-colors"
                 >
                   Help this shelter
                 </button>

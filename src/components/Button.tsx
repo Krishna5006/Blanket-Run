@@ -10,12 +10,12 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', fullWidth, children, disabled, ...props }, ref) => {
-    const baseClasses = 'font-display uppercase tracking-wide transition-colors border-4 border-black px-5 py-2.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed';
+    const baseClasses = 'font-display uppercase tracking-wide retro-button px-5 py-2.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed';
     
     const variantClasses = {
-      primary: 'bg-br-orange text-black hover:bg-opacity-90',
-      secondary: 'bg-br-royal text-white hover:bg-opacity-90',
-      outline: 'bg-white text-black hover:bg-gray-100',
+      primary: 'bg-br-orange text-black',
+      secondary: 'bg-br-royal text-white',
+      outline: 'bg-white text-black',
     };
 
     return (

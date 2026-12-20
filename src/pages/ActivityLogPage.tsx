@@ -65,12 +65,12 @@ export function ActivityLogPage() {
     <div className="max-w-4xl mx-auto">
       {/* Error State */}
       {error && (
-        <div className="bg-br-red/10 border-4 border-br-red text-br-red px-6 py-4 mb-6 font-display">
+        <div className="retro-card bg-br-red/10 border-br-red text-br-red px-6 py-4 mb-6 font-display">
           <div className="flex items-center justify-between">
             <span>{error}</span>
             <button
               onClick={() => loadActivityLog()}
-              className="ml-4 bg-br-red text-white px-4 py-2 border-2 border-black font-bold uppercase text-sm hover:bg-opacity-90"
+              className="retro-button ml-4 bg-br-red text-white px-4 py-2 font-bold uppercase text-sm hover:bg-opacity-90"
             >
               Retry
             </button>
@@ -86,13 +86,13 @@ export function ActivityLogPage() {
       </p>
 
       {activities.length === 0 ? (
-        <div className="bg-white border-4 border-black p-12 text-center">
+        <div className="retro-card bg-white p-12 text-center">
           <div className="text-6xl mb-4">📊</div>
           <h3 className="text-xl font-display font-bold mb-2">No activity yet</h3>
           <p className="text-gray-600">Actions will appear here as they happen.</p>
         </div>
       ) : (
-        <div className="bg-white border-4 border-black p-6">
+        <div className="retro-card bg-white p-6">
           <div className="space-y-4">
             {activities.map((activity, index) => (
               <div key={activity.id}>
@@ -111,7 +111,7 @@ export function ActivityLogPage() {
                     </div>
                   </div>
                   
-                  <div className={`px-3 py-1 border-2 text-xs font-display font-bold uppercase whitespace-nowrap ${getActionBadgeColor(activity.type)}`}>
+                  <div className={`retro-badge px-3 py-1 text-xs font-display font-bold uppercase whitespace-nowrap ${getActionBadgeColor(activity.type)}`}>
                     {getActionLabel(activity.type)}
                   </div>
                 </div>

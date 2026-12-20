@@ -73,7 +73,7 @@ export function DonationsPage() {
         </div>
         <button
           onClick={() => navigate('/add-donation')}
-          className="bg-br-orange border-4 border-black px-5 py-2.5 font-display text-sm font-bold uppercase hover:bg-opacity-90 transition-colors whitespace-nowrap"
+          className="bg-br-orange retro-button px-5 py-2.5 font-display text-sm font-bold uppercase whitespace-nowrap"
         >
           + Add donation
         </button>
@@ -81,13 +81,13 @@ export function DonationsPage() {
 
       {/* Donations Grid */}
       {donations.length === 0 ? (
-        <div className="bg-white border-4 border-black p-12 text-center">
-          <img src={blanketIcon} alt="No donations" className="w-24 h-24 object-contain mx-auto mb-4 opacity-50" />
+        <div className="bg-white retro-card p-12 text-center">
+          <img src={blanketIcon} alt="No donations" className="w-24 h-24 object-contain mx-auto mb-4 opacity-50" style={{ imageRendering: 'pixelated' }} />
           <h3 className="text-xl font-display font-bold mb-2">No donations yet</h3>
           <p className="text-gray-600 mb-4">Be the first to list items!</p>
           <button
             onClick={() => navigate('/add-donation')}
-            className="bg-br-orange border-4 border-black px-5 py-2.5 font-display text-sm font-bold uppercase"
+            className="bg-br-orange retro-button px-5 py-2.5 font-display text-sm font-bold uppercase"
           >
             Add first donation
           </button>
@@ -95,7 +95,7 @@ export function DonationsPage() {
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {donations.map((donation) => (
-            <div key={donation.id} className="bg-white border-4 border-black p-5">
+            <div key={donation.id} className="bg-white retro-card p-5">
               {/* Header */}
               <div className="flex items-start justify-between mb-4">
                 <div>

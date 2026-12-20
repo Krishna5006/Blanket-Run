@@ -24,7 +24,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={textareaId}
           className={clsx(
-            'w-full px-3 py-2 border-3 border-black transition-colors resize-y',
+            'retro-input w-full px-3 py-2 transition-colors resize-y',
             'focus:outline-none focus:ring-2 focus:ring-br-royal/50',
             error
               ? 'border-br-red bg-br-red/5'
