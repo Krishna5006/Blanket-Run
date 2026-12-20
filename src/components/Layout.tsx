@@ -3,6 +3,7 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
+import characterIcon from '@/assets/icons/character.png';
 
 interface LayoutProps {
   children: ReactNode;
@@ -27,7 +28,7 @@ export function Layout({ children }: LayoutProps) {
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-3">
-              <div className="text-3xl">🚚</div>
+              <img src={characterIcon} alt="Blanket Run" className="w-10 h-10 object-contain" />
               <h1 className="text-xl md:text-2xl font-display font-black text-white uppercase tracking-tight">
                 BLANKET RUN
               </h1>

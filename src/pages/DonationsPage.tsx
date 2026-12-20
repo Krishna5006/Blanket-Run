@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Donation } from '@/types';
 import { dataService } from '@/services';
-import { formatItemType, getItemTypeEmoji } from '@/utils/format';
+import { formatItemType } from '@/utils/format';
+import { getItemTypeIcon, blanketIcon } from '@/utils/icons';
 
 export function DonationsPage() {
   const navigate = useNavigate();
@@ -58,7 +59,7 @@ export function DonationsPage() {
       {/* Donations Grid */}
       {donations.length === 0 ? (
         <div className="bg-white border-4 border-black p-12 text-center">
-          <div className="text-6xl mb-4">📦</div>
+          <img src={blanketIcon} alt="No donations" className="w-24 h-24 object-contain mx-auto mb-4 opacity-50" />
           <h3 className="text-xl font-display font-bold mb-2">No donations yet</h3>
           <p className="text-gray-600 mb-4">Be the first to list items!</p>
           <button
@@ -98,7 +99,7 @@ export function DonationsPage() {
                 {donation.items.map((item) => (
                   <div key={item.type} className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-2xl">{getItemTypeEmoji(item.type)}</span>
+                      <img src={getItemTypeIcon(item.type)} alt={item.type} className="w-6 h-6 object-contain" />
                       <span className="font-medium text-sm">{formatItemType(item.type)}</span>
                     </div>
                     <div className="text-right">

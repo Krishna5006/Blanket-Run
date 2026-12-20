@@ -6,7 +6,8 @@ import type { Donation, ShelterRequest, ItemType, ClaimFormData } from '@/types'
 import { dataService } from '@/services';
 import { validateClaimQuantity } from '@/services/logic/quantityLogic';
 import { Button } from '@/components/Button';
-import { formatItemType, getItemTypeEmoji } from '@/utils/format';
+import { formatItemType } from '@/utils/format';
+import { getItemTypeIcon, characterIcon } from '@/utils/icons';
 
 export function ClaimRunPage() {
   const navigate = useNavigate();
@@ -130,7 +131,7 @@ export function ClaimRunPage() {
     return (
       <div className="max-w-4xl mx-auto">
         <div className="bg-white border-4 border-black p-12 text-center">
-          <div className="text-6xl mb-4">🚚</div>
+          <img src={characterIcon} alt="No runs" className="w-24 h-24 object-contain mx-auto mb-4 opacity-50" />
           <h3 className="text-xl font-display font-bold mb-2">No runs available</h3>
           <p className="text-gray-600">
             {donations.length === 0 ? 'No donations available.' : 'No shelter requests available.'}
@@ -200,7 +201,7 @@ export function ClaimRunPage() {
                   }`}
                 >
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="text-3xl">{getItemTypeEmoji(item.type)}</span>
+                    <img src={getItemTypeIcon(item.type)} alt={item.type} className="w-8 h-8 object-contain" />
                     <div className="flex-1">
                       <div className="font-bold">
                         {formatItemType(item.type)} · {item.available} left
@@ -257,7 +258,7 @@ export function ClaimRunPage() {
                         }`}
                       >
                         <div className="flex items-start gap-3">
-                          <span className="text-3xl">{getItemTypeEmoji(selectedItemType)}</span>
+                          <img src={getItemTypeIcon(selectedItemType)} alt={selectedItemType} className="w-8 h-8 object-contain" />
                           <div className="flex-1">
                             <div className="font-bold mb-1">{shelter.shelterName}</div>
                             <div className="text-sm text-gray-600">

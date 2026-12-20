@@ -5,7 +5,8 @@ import type { Claim } from '@/types';
 import { dataService } from '@/services';
 import { canConfirmPickup, canMarkDelivered } from '@/services/logic/claimLogic';
 import { Button } from '@/components/Button';
-import { formatItemType, getItemTypeEmoji } from '@/utils/format';
+import { formatItemType } from '@/utils/format';
+import { getItemTypeIcon } from '@/utils/icons';
 
 export function DeliveryStatusPage() {
   const [loading, setLoading] = useState(true);
@@ -203,7 +204,7 @@ export function DeliveryStatusPage() {
             {completedClaims.map(claim => (
               <div key={claim.id} className="bg-white border-4 border-black p-4">
                 <div className="flex items-center gap-4">
-                  <span className="text-3xl">{getItemTypeEmoji(claim.itemType)}</span>
+                  <img src={getItemTypeIcon(claim.itemType)} alt={claim.itemType} className="w-8 h-8 object-contain" />
                   <div className="flex-1">
                     <div className="font-bold">
                       {claim.quantity} {formatItemType(claim.itemType)}

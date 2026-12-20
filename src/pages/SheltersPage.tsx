@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ShelterRequest } from '@/types';
 import { dataService } from '@/services';
-import { formatItemType, getItemTypeEmoji } from '@/utils/format';
+import { formatItemType } from '@/utils/format';
+import { getItemTypeIcon } from '@/utils/icons';
 
 export function SheltersPage() {
   const navigate = useNavigate();
@@ -95,7 +96,7 @@ export function SheltersPage() {
                 {request.items.length > 0 && (
                   <div className="mb-4">
                     <div className="flex items-center gap-3 mb-2">
-                      <span className="text-4xl">{getItemTypeEmoji(request.items[0].type)}</span>
+                      <img src={getItemTypeIcon(request.items[0].type)} alt={request.items[0].type} className="w-10 h-10 object-contain" />
                       <div className="flex-1">
                         <div className="text-2xl font-display font-black">
                           {request.items[0].remaining}

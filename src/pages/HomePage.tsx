@@ -4,6 +4,13 @@ import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { dataService } from '@/services';
 
+// Import pixel art icons
+import characterIcon from '@/assets/icons/character.png';
+import clothingIcon from '@/assets/icons/clothing.png';
+import capIcon from '@/assets/icons/cap.png';
+import snowflakeIcon from '@/assets/icons/snowflake.png';
+import blanketIcon from '@/assets/icons/blanket.png';
+
 export function HomePage() {
   const navigate = useNavigate();
   const [stats, setStats] = useState({
@@ -87,9 +94,9 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Pixel Art Truck */}
-          <div className="text-9xl opacity-90">
-            🚚
+          {/* Pixel Art Character */}
+          <div className="flex-shrink-0">
+            <img src={characterIcon} alt="Delivery character" className="w-48 h-48 object-contain" />
           </div>
         </div>
 
@@ -97,7 +104,7 @@ export function HomePage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white border-4 border-black p-4">
             <div className="flex items-center gap-3 mb-2">
-              <span className="text-4xl">🧥</span>
+              <img src={clothingIcon} alt="Items ready" className="w-10 h-10 object-contain" />
               <div className="text-4xl font-display font-black">{stats.itemsReady}</div>
             </div>
             <div className="text-xs font-display font-bold uppercase tracking-wide">
@@ -107,7 +114,7 @@ export function HomePage() {
 
           <div className="bg-white border-4 border-black p-4">
             <div className="flex items-center gap-3 mb-2">
-              <span className="text-4xl">🛏️</span>
+              <img src={capIcon} alt="Items needed" className="w-10 h-10 object-contain" />
               <div className="text-4xl font-display font-black">{stats.itemsNeeded}</div>
             </div>
             <div className="text-xs font-display font-bold uppercase tracking-wide">
@@ -117,7 +124,7 @@ export function HomePage() {
 
           <div className="bg-white border-4 border-black p-4">
             <div className="flex items-center gap-3 mb-2">
-              <span className="text-4xl">❄️</span>
+              <img src={snowflakeIcon} alt="Runs in progress" className="w-10 h-10 object-contain" />
               <div className="text-4xl font-display font-black">{stats.runsInProgress}</div>
             </div>
             <div className="text-xs font-display font-bold uppercase tracking-wide">
@@ -127,7 +134,7 @@ export function HomePage() {
 
           <div className="bg-white border-4 border-black p-4">
             <div className="flex items-center gap-3 mb-2">
-              <span className="text-4xl">🎁</span>
+              <img src={blanketIcon} alt="Items delivered" className="w-10 h-10 object-contain" />
               <div className="text-4xl font-display font-black">{stats.itemsDelivered}</div>
             </div>
             <div className="text-xs font-display font-bold uppercase tracking-wide">
