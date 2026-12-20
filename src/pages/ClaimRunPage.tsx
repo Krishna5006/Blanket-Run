@@ -8,10 +8,12 @@ import { validateClaimQuantity } from '@/services/logic/quantityLogic';
 import { Button } from '@/components/Button';
 import { formatItemType } from '@/utils/format';
 import { getItemTypeIcon, characterIcon } from '@/utils/icons';
+import { useAuth } from '@/contexts/AuthContext';
 
 export function ClaimRunPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user } = useAuth(); // Get authenticated user
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -23,7 +25,6 @@ export function ClaimRunPage() {
   const [selectedArea, setSelectedArea] = useState<string>('');
   const [showAreaSelection, setShowAreaSelection] = useState(true);
 
-  const [selectedVolunteerId, setSelectedVolunteerId] = useState('');
   const [selectedDonationId, setSelectedDonationId] = useState('');
   const [selectedItemType, setSelectedItemType] = useState<ItemType | ''>('');
   const [quantity, setQuantity] = useState(1);
@@ -43,17 +44,12 @@ export function ClaimRunPage() {
     setLoading(true);
     setError('');
     try {
-      const [donationsData, sheltersData, volunteersData] = await Promise.all([
+      const [donationsData, sheltersData] = await Promise.all([
         dataService.getDonations(),
         dataService.getShelterRequests(),
-        dataService.getVolunteers(),
       ]);
       setDonations(donationsData.filter(d => d.status !== 'Fully claimed'));
       setShelterRequests(sheltersData.filter(s => s.status !== 'Fulfilled'));
-      
-      if (volunteersData.length > 0) {
-        setSelectedVolunteerId(volunteersData[0].id);
-      }
     } catch (err) {
       setError('Failed to load data. Please refresh the page and try again.');
       if (import.meta.env.DEV) {
@@ -85,8 +81,8 @@ export function ClaimRunPage() {
     e.preventDefault();
     setError('');
 
-    if (!selectedVolunteerId) {
-      setError('Please select volunteer (Step 1)');
+    if (!user) {
+      setError('You must be logged in to claim a run');
       return;
     }
     if (!selectedDonationId || !selectedItemType || quantity <= 0) {
@@ -115,7 +111,8 @@ export function ClaimRunPage() {
       itemType: selectedItemType,
       quantity,
       shelterRequestId: selectedShelterId,
-      volunteerId: selectedVolunteerId,
+      volunteerId: user.id, // Use authenticated user ID
+      volunteerName: user.name, // Use authenticated user name
     };
 
     setSubmitting(true);

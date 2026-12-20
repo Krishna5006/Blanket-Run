@@ -411,9 +411,14 @@ class MockDataService implements DataService {
       return { success: false, error: 'Shelter request not found' };
     }
 
-    const volunteer = await this.getVolunteer(data.volunteerId);
-    if (!volunteer) {
-      return { success: false, error: 'Volunteer not found' };
+    // Use provided volunteer name or fall back to looking it up
+    let volunteerName = data.volunteerName;
+    if (!volunteerName) {
+      const volunteer = await this.getVolunteer(data.volunteerId);
+      if (!volunteer) {
+        return { success: false, error: 'Volunteer not found' };
+      }
+      volunteerName = volunteer.name;
     }
 
     // Validate quantity
@@ -428,7 +433,7 @@ class MockDataService implements DataService {
       donationId: data.donationId,
       shelterRequestId: data.shelterRequestId,
       volunteerId: data.volunteerId,
-      volunteerName: volunteer.name,
+      volunteerName: volunteerName,
       itemType: data.itemType,
       quantity: data.quantity,
       status: 'Claimed',
@@ -456,7 +461,7 @@ class MockDataService implements DataService {
     await this.createActivityLog({
       type: 'claim_created',
       actorId: data.volunteerId,
-      actorName: volunteer.name,
+      actorName: volunteerName,
       timestamp: new Date().toISOString(),
       details: {
         claimId: claim.id,
@@ -465,7 +470,7 @@ class MockDataService implements DataService {
         donationId: data.donationId,
         shelterRequestId: data.shelterRequestId,
       },
-      description: `${volunteer.name} claimed ${data.quantity} ${data.itemType} from ${donation.donorName} for ${shelterRequest.shelterName}`,
+      description: `${volunteerName} claimed ${data.quantity} ${data.itemType} from ${donation.donorName} for ${shelterRequest.shelterName}`,
     });
 
     return { success: true, data: claim };

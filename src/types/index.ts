@@ -153,6 +153,7 @@ export interface ClaimFormData {
   quantity: number;
   shelterRequestId: string;
   volunteerId: string;
+  volunteerName?: string; // Optional - will use authenticated user's name
 }
 
 // Validation results
