@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import characterIcon from '@/assets/icons/character.png';
 import { FallingSnowflakes } from './FallingSnowflakes';
 import { LoadSampleDataModal } from './LoadSampleDataModal';
+import { WinterFooter } from './WinterFooter';
 import { mockDataService } from '@/services/mockDataService';
 
 interface LayoutProps {
@@ -104,6 +105,9 @@ export function Layout({ children }: LayoutProps) {
         <div className="container mx-auto px-4 py-10">
           {children}
         </div>
+        
+        {/* Winter Footer Scene */}
+        <WinterFooter />
       </main>
 
       {/* Load Sample Data Modal */}
