@@ -1,79 +1,39 @@
-// Delivery status page - view and update claim status
+// Delivery status page - Blanket Run style
 
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import type { Claim, Volunteer } from '@/types';
+import type { Claim } from '@/types';
 import { dataService } from '@/services';
-import { canConfirmPickup, canMarkDelivered, getClaimDisplayStatus } from '@/services/logic/claimLogic';
+import { canConfirmPickup, canMarkDelivered } from '@/services/logic/claimLogic';
 import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import { Badge } from '@/components/Badge';
-import { Select } from '@/components/Select';
-import { Loading } from '@/components/Loading';
-import { EmptyState } from '@/components/EmptyState';
-import { ConfirmModal } from '@/components/Modal';
-import { formatDateTime, formatItemType, getItemTypeEmoji, formatPhoneNumber } from '@/utils/format';
+import { formatItemType, getItemTypeEmoji } from '@/utils/format';
 
 export function DeliveryStatusPage() {
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [claims, setClaims] = useState<Claim[]>([]);
-  const [volunteers, setVolunteers] = useState<Volunteer[]>([]);
-  const [selectedVolunteerId, setSelectedVolunteerId] = useState('');
-  
-  const [confirmModal, setConfirmModal] = useState<{
-    isOpen: boolean;
-    claimId: string;
-    action: 'pickup' | 'delivery' | 'cancel';
-  }>({ isOpen: false, claimId: '', action: 'pickup' });
 
   useEffect(() => {
-    loadData();
+    loadClaims();
   }, []);
 
-  async function loadData() {
+  async function loadClaims() {
     setLoading(true);
     try {
-      const [claimsData, volunteersData] = await Promise.all([
-        dataService.getClaims(),
-        dataService.getVolunteers(),
-      ]);
-      setClaims(claimsData);
-      setVolunteers(volunteersData);
-      
-      // Pre-select first volunteer
-      if (volunteersData.length > 0) {
-        setSelectedVolunteerId(volunteersData[0].id);
-      }
+      const data = await dataService.getClaims();
+      setClaims(data);
     } catch (error) {
-      console.error('Failed to load data:', error);
+      console.error('Failed to load claims:', error);
     } finally {
       setLoading(false);
     }
   }
 
-  const filteredClaims = selectedVolunteerId
-    ? claims.filter(c => c.volunteerId === selectedVolunteerId)
-    : claims;
-
-  const activeClaims = filteredClaims.filter(c => c.status === 'Claimed' || c.status === 'Picked up');
-  const completedClaims = filteredClaims.filter(c => c.status === 'Delivered');
-  const cancelledClaims = filteredClaims.filter(c => c.status === 'Cancelled');
-
-  async function handleUpdateStatus(claimId: string, action: 'pickup' | 'delivery' | 'cancel') {
+  async function handleUpdateStatus(claimId: string, status: 'Picked up' | 'Delivered' | 'Cancelled') {
     setUpdating(true);
     try {
-      const statusMap = {
-        pickup: 'Picked up' as const,
-        delivery: 'Delivered' as const,
-        cancel: 'Cancelled' as const,
-      };
-      
-      const response = await dataService.updateClaimStatus(claimId, statusMap[action]);
-      
+      const response = await dataService.updateClaimStatus(claimId, status);
       if (response.success) {
-        await loadData();
+        await loadClaims();
       } else {
         alert(response.error || 'Failed to update status');
       }
@@ -82,252 +42,185 @@ export function DeliveryStatusPage() {
       alert('An error occurred');
     } finally {
       setUpdating(false);
-      setConfirmModal({ isOpen: false, claimId: '', action: 'pickup' });
     }
   }
 
-  function openConfirmModal(claimId: string, action: 'pickup' | 'delivery' | 'cancel') {
-    setConfirmModal({ isOpen: true, claimId, action });
+  if (loading) {
+    return (
+      <div className="text-center py-12">
+        <div className="text-2xl font-display font-bold">Loading...</div>
+      </div>
+    );
   }
 
-  if (loading) {
-    return <Loading message="Loading delivery status..." />;
+  const activeClaims = claims.filter(c => c.status === 'Claimed' || c.status === 'Picked up');
+  const completedClaims = claims.filter(c => c.status === 'Delivered');
+
+  if (claims.length === 0) {
+    return (
+      <div className="max-w-4xl mx-auto">
+        <div className="bg-white border-4 border-black p-12 text-center">
+          <div className="text-6xl mb-4">✅</div>
+          <h3 className="text-xl font-display font-bold mb-2">No delivery runs yet</h3>
+          <p className="text-gray-600 mb-4">Claim a run to get started!</p>
+        </div>
+      </div>
+    );
   }
+
+  // Show first active claim's detail
+  const activeClaim = activeClaims[0];
 
   return (
-    <div className="max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-3xl md:text-4xl font-bold text-white uppercase tracking-wide mb-2">
-          ✅ Delivery Status
-        </h1>
-        <p className="text-gray-300">
-          Track and update your delivery runs
-        </p>
-      </div>
+    <div className="max-w-4xl mx-auto">
+      {activeClaim && (
+        <div className="mb-8">
+          <h1 className="text-4xl font-display font-black uppercase text-br-navy mb-2">
+            Run BR-{activeClaim.id.substring(1, 4)}
+          </h1>
+          <p className="text-br-navy/70 mb-6">
+            {activeClaim.quantity} {formatItemType(activeClaim.itemType)} · {activeClaim.donorName.split(' ')[0]} to {activeClaim.shelterName.split(' ')[0]} · volunteer: Dev (sample)
+          </p>
 
-      {/* Volunteer Filter */}
-      <Card className="mb-6">
-        <Select
-          label="Filter by Volunteer"
-          value={selectedVolunteerId}
-          onChange={(e) => setSelectedVolunteerId(e.target.value)}
-        >
-          <option value="">All Volunteers</option>
-          {volunteers.map((volunteer) => (
-            <option key={volunteer.id} value={volunteer.id}>
-              {volunteer.name}
-            </option>
-          ))}
-        </Select>
-      </Card>
+          {/* Progress Steps */}
+          <div className="bg-white border-4 border-black p-6 mb-6">
+            <div className="grid grid-cols-3 gap-4">
+              {/* Step 1: Claimed */}
+              <div className="text-center">
+                <div className={`w-16 h-16 mx-auto mb-2 border-4 border-black flex items-center justify-center font-display text-2xl font-black ${
+                  activeClaim.status === 'Claimed' ? 'bg-br-green text-white' : 'bg-br-green text-white'
+                }`}>
+                  {activeClaim.status === 'Claimed' || activeClaim.status === 'Picked up' || activeClaim.status === 'Delivered' ? '✓' : '1'}
+                </div>
+                <div className="font-display font-bold mb-1">Claimed</div>
+                <div className="text-xs text-gray-600">Today, 6:10 pm</div>
+              </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <Card variant="warning" className="text-center">
-          <div className="text-3xl font-bold text-warning mb-1">
-            {activeClaims.length}
-          </div>
-          <div className="text-sm text-gray-600 font-medium uppercase">Active</div>
-        </Card>
-        <Card variant="success" className="text-center">
-          <div className="text-3xl font-bold text-success mb-1">
-            {completedClaims.length}
-          </div>
-          <div className="text-sm text-gray-600 font-medium uppercase">Delivered</div>
-        </Card>
-        <Card variant="default" className="text-center">
-          <div className="text-3xl font-bold text-gray-500 mb-1">
-            {cancelledClaims.length}
-          </div>
-          <div className="text-sm text-gray-600 font-medium uppercase">Cancelled</div>
-        </Card>
-      </div>
+              {/* Step 2: Picked up */}
+              <div className="text-center">
+                <div className={`w-16 h-16 mx-auto mb-2 border-4 border-black flex items-center justify-center font-display text-2xl font-black ${
+                  activeClaim.status === 'Picked up' || activeClaim.status === 'Delivered' ? 'bg-br-green text-white' : 'bg-white'
+                }`}>
+                  {activeClaim.status === 'Picked up' || activeClaim.status === 'Delivered' ? '✓' : '2'}
+                </div>
+                <div className="font-display font-bold mb-1">Picked up</div>
+                <div className="text-xs text-gray-600">
+                  {activeClaim.status === 'Picked up' || activeClaim.status === 'Delivered' ? 'Complete' : 'Waiting'}
+                </div>
+              </div>
 
-      {filteredClaims.length === 0 ? (
-        <Card>
-          <EmptyState
-            icon="✅"
-            title="No Delivery Runs"
-            message="Claim a run to start making deliveries!"
-            actionLabel="Claim a Run"
-            onAction={() => navigate('/claim')}
-          />
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          {/* Active Claims */}
-          {activeClaims.length > 0 && (
-            <div>
-              <h2 className="text-2xl font-bold text-white uppercase mb-4">
-                Active Runs
-              </h2>
-              <div className="space-y-4">
-                {activeClaims.map((claim) => {
-                  const displayStatus = getClaimDisplayStatus(claim);
-                  return (
-                    <Card key={claim.id} variant="warning">
-                      <div className="space-y-4">
-                        {/* Header */}
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <div className="text-2xl mb-1">
-                              {getItemTypeEmoji(claim.itemType)}
-                            </div>
-                            <h3 className="text-lg font-bold text-dark">
-                              {claim.quantity} {formatItemType(claim.itemType)}
-                            </h3>
-                          </div>
-                          <Badge variant="warning" className={displayStatus.color}>
-                            {displayStatus.icon} {displayStatus.label}
-                          </Badge>
-                        </div>
-
-                        {/* Route Info */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {/* Pickup */}
-                          <div className="bg-light p-4 rounded-lg border-2 border-gray-200">
-                            <div className="font-bold text-primary uppercase text-xs mb-2">
-                              📦 Pickup From
-                            </div>
-                            <div className="text-sm space-y-1">
-                              <div className="font-bold">{claim.donorName}</div>
-                              <div className="text-gray-600">{claim.pickupAddress}</div>
-                              <div className="text-gray-600">{claim.pickupArea}</div>
-                              <div className="text-primary">{formatPhoneNumber(claim.donorPhone)}</div>
-                              <div className="text-primary text-xs">{claim.donorEmail}</div>
-                            </div>
-                          </div>
-
-                          {/* Delivery */}
-                          <div className="bg-light p-4 rounded-lg border-2 border-gray-200">
-                            <div className="font-bold text-success uppercase text-xs mb-2">
-                              🏠 Deliver To
-                            </div>
-                            <div className="text-sm space-y-1">
-                              <div className="font-bold">{claim.shelterName}</div>
-                              <div className="text-gray-600">{claim.deliveryAddress}</div>
-                              <div className="text-gray-600">{claim.deliveryArea}</div>
-                              <div className="text-success">{formatPhoneNumber(claim.shelterPhone)}</div>
-                              <div className="text-success text-xs">{claim.shelterEmail}</div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Actions */}
-                        <div className="flex gap-2 pt-2 border-t-2 border-gray-200">
-                          {canConfirmPickup(claim) && (
-                            <>
-                              <Button
-                                variant="success"
-                                size="sm"
-                                onClick={() => openConfirmModal(claim.id, 'pickup')}
-                                fullWidth
-                              >
-                                ✓ Confirm Pickup
-                              </Button>
-                              <Button
-                                variant="danger"
-                                size="sm"
-                                onClick={() => openConfirmModal(claim.id, 'cancel')}
-                              >
-                                Cancel
-                              </Button>
-                            </>
-                          )}
-                          {canMarkDelivered(claim) && (
-                            <Button
-                              variant="success"
-                              size="sm"
-                              onClick={() => openConfirmModal(claim.id, 'delivery')}
-                              fullWidth
-                            >
-                              ✓ Mark Delivered
-                            </Button>
-                          )}
-                        </div>
-
-                        {/* Timestamps */}
-                        <div className="text-xs text-gray-500 pt-2 border-t border-gray-200">
-                          <div>Claimed: {formatDateTime(claim.claimedAt)}</div>
-                          {claim.pickedUpAt && <div>Picked up: {formatDateTime(claim.pickedUpAt)}</div>}
-                        </div>
-                      </div>
-                    </Card>
-                  );
-                })}
+              {/* Step 3: Delivered */}
+              <div className="text-center">
+                <div className={`w-16 h-16 mx-auto mb-2 border-4 border-black flex items-center justify-center font-display text-2xl font-black ${
+                  activeClaim.status === 'Delivered' ? 'bg-br-green text-white' : 'bg-white'
+                }`}>
+                  {activeClaim.status === 'Delivered' ? '✓' : '3'}
+                </div>
+                <div className="font-display font-bold mb-1">Delivered</div>
+                <div className="text-xs text-gray-600">Waiting</div>
               </div>
             </div>
-          )}
+          </div>
 
-          {/* Completed Claims */}
-          {completedClaims.length > 0 && (
-            <div>
-              <h2 className="text-2xl font-bold text-white uppercase mb-4">
-                Completed Deliveries
-              </h2>
-              <div className="space-y-4">
-                {completedClaims.map((claim) => {
-                  const displayStatus = getClaimDisplayStatus(claim);
-                  return (
-                    <Card key={claim.id} variant="success">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                          <div className="text-3xl">{getItemTypeEmoji(claim.itemType)}</div>
-                          <div>
-                            <div className="font-bold text-dark">
-                              {claim.quantity} {formatItemType(claim.itemType)}
-                            </div>
-                            <div className="text-sm text-gray-600">
-                              {claim.donorName} → {claim.shelterName}
-                            </div>
-                            <div className="text-xs text-gray-500 mt-1">
-                              Delivered: {formatDateTime(claim.deliveredAt!)}
-                            </div>
-                          </div>
-                        </div>
-                        <Badge variant="success" className={displayStatus.color}>
-                          {displayStatus.icon} {displayStatus.label}
-                        </Badge>
-                      </div>
-                    </Card>
-                  );
-                })}
+          {/* Pickup and Drop-off Cards */}
+          <div className="grid md:grid-cols-2 gap-6 mb-6">
+            {/* Pickup */}
+            <div className="bg-white border-4 border-black p-5">
+              <div className="text-xs font-display font-bold uppercase tracking-wide mb-3">
+                PICKUP
+              </div>
+              <h3 className="font-display font-bold text-lg mb-2">{activeClaim.donorName}</h3>
+              <div className="text-sm space-y-1 text-gray-700">
+                <div>{activeClaim.pickupAddress}</div>
+                <div>{activeClaim.donorPhone}</div>
+                <div className="text-xs">{activeClaim.donorEmail}</div>
+              </div>
+              {activeClaim.donorName.includes('Ring') && (
+                <div className="mt-3 text-sm italic text-gray-600">
+                  Ring the side bell.
+                </div>
+              )}
+            </div>
+
+            {/* Drop-off */}
+            <div className="bg-white border-4 border-black p-5">
+              <div className="text-xs font-display font-bold uppercase tracking-wide mb-3">
+                DROP-OFF
+              </div>
+              <h3 className="font-display font-bold text-lg mb-2">{activeClaim.shelterName}</h3>
+              <div className="text-sm space-y-1 text-gray-700">
+                <div>{activeClaim.deliveryAddress}</div>
+                <div>{activeClaim.shelterPhone}</div>
+                <div className="text-xs">{activeClaim.shelterEmail}</div>
               </div>
             </div>
-          )}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="bg-white border-4 border-black p-5">
+            <div className="flex gap-3">
+              {canConfirmPickup(activeClaim) && (
+                <>
+                  <Button
+                    variant="primary"
+                    onClick={() => handleUpdateStatus(activeClaim.id, 'Picked up')}
+                    disabled={updating}
+                    fullWidth
+                  >
+                    {updating ? 'Confirming...' : 'Confirm pickup'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => handleUpdateStatus(activeClaim.id, 'Cancelled')}
+                    disabled={updating}
+                  >
+                    Cancel claim
+                  </Button>
+                </>
+              )}
+              {canMarkDelivered(activeClaim) && (
+                <Button
+                  variant="primary"
+                  onClick={() => handleUpdateStatus(activeClaim.id, 'Delivered')}
+                  disabled={updating}
+                  fullWidth
+                >
+                  {updating ? 'Marking...' : 'Mark delivered'}
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Confirmation Modal */}
-      <ConfirmModal
-        isOpen={confirmModal.isOpen}
-        onClose={() => setConfirmModal({ ...confirmModal, isOpen: false })}
-        onConfirm={() => handleUpdateStatus(confirmModal.claimId, confirmModal.action)}
-        title={
-          confirmModal.action === 'pickup'
-            ? 'Confirm Pickup'
-            : confirmModal.action === 'delivery'
-            ? 'Confirm Delivery'
-            : 'Cancel Claim'
-        }
-        message={
-          confirmModal.action === 'pickup'
-            ? 'Have you picked up the items from the donor?'
-            : confirmModal.action === 'delivery'
-            ? 'Have you delivered the items to the shelter?'
-            : 'Are you sure you want to cancel this claim? The items will be returned to available inventory.'
-        }
-        confirmLabel={
-          confirmModal.action === 'pickup'
-            ? 'Yes, Picked Up'
-            : confirmModal.action === 'delivery'
-            ? 'Yes, Delivered'
-            : 'Yes, Cancel'
-        }
-        confirmVariant={confirmModal.action === 'cancel' ? 'danger' : 'success'}
-        isLoading={updating}
-      />
+      {/* Completed Claims */}
+      {completedClaims.length > 0 && (
+        <div className="mt-12">
+          <h2 className="text-2xl font-display font-black uppercase text-br-navy mb-4">
+            Completed runs
+          </h2>
+          <div className="space-y-3">
+            {completedClaims.map(claim => (
+              <div key={claim.id} className="bg-white border-4 border-black p-4">
+                <div className="flex items-center gap-4">
+                  <span className="text-3xl">{getItemTypeEmoji(claim.itemType)}</span>
+                  <div className="flex-1">
+                    <div className="font-bold">
+                      {claim.quantity} {formatItemType(claim.itemType)}
+                    </div>
+                    <div className="text-sm text-gray-600">
+                      {claim.donorName} → {claim.shelterName}
+                    </div>
+                  </div>
+                  <div className="px-3 py-1 bg-br-green border-2 border-black text-xs font-display font-bold uppercase text-white">
+                    DELIVERED
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

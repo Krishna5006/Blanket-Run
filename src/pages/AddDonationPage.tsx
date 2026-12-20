@@ -1,11 +1,10 @@
-// Add donation page
+// Add donation page - Blanket Run style
 
 import { useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ItemType, DonationFormData } from '@/types';
 import { dataService } from '@/services';
 import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
 import { Textarea } from '@/components/Textarea';
 import { formatItemType, getItemTypeEmoji } from '@/utils/format';
@@ -26,53 +25,63 @@ export function AddDonationPage() {
     notes: '',
   });
 
-  const [items, setItems] = useState<Record<ItemType, number>>(
-    ITEM_TYPES.reduce((acc, type) => ({ ...acc, [type]: 0 }), {} as Record<ItemType, number>)
-  );
+  const [items, setItems] = useState<Array<{ type: ItemType; quantity: number }>>([
+    { type: 'jackets', quantity: 0 },
+  ]);
 
   function handleInputChange(field: string, value: string) {
     setFormData(prev => ({ ...prev, [field]: value }));
     setError('');
   }
 
-  function handleItemChange(type: ItemType, value: string) {
-    const quantity = parseInt(value) || 0;
-    setItems(prev => ({ ...prev, [type]: Math.max(0, quantity) }));
+  function handleItemChange(index: number, field: 'type' | 'quantity', value: string | number) {
+    const newItems = [...items];
+    if (field === 'type') {
+      newItems[index].type = value as ItemType;
+    } else {
+      newItems[index].quantity = typeof value === 'string' ? parseInt(value) || 0 : value;
+    }
+    setItems(newItems);
     setError('');
+  }
+
+  function addItemType() {
+    const usedTypes = items.map(i => i.type);
+    const availableType = ITEM_TYPES.find(t => !usedTypes.includes(t));
+    if (availableType) {
+      setItems([...items, { type: availableType, quantity: 0 }]);
+    }
+  }
+
+  function removeItemType(index: number) {
+    if (items.length > 1) {
+      setItems(items.filter((_, i) => i !== index));
+    }
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     
-    // Validation
     if (!formData.donorName.trim()) {
-      setError('Donor name is required');
+      setError('Your name is required');
       return;
     }
-    if (!formData.donorEmail.trim()) {
-      setError('Email is required');
+    if (!formData.donorPhone && !formData.donorEmail) {
+      setError('Phone or email is required');
       return;
     }
-    if (!formData.donorPhone.trim()) {
-      setError('Phone number is required');
+    if (!formData.pickupArea.trim()) {
+      setError('Area is required');
       return;
     }
     if (!formData.pickupAddress.trim()) {
       setError('Pickup address is required');
       return;
     }
-    if (!formData.pickupArea.trim()) {
-      setError('Pickup area is required');
-      return;
-    }
 
-    const selectedItems = ITEM_TYPES.filter(type => items[type] > 0).map(type => ({
-      type,
-      quantity: items[type],
-    }));
-
+    const selectedItems = items.filter(item => item.quantity > 0);
     if (selectedItems.length === 0) {
-      setError('Please add at least one item type with quantity');
+      setError('Please add at least one item with quantity');
       return;
     }
 
@@ -85,12 +94,12 @@ export function AddDonationPage() {
     try {
       const response = await dataService.createDonation(donationData);
       if (response.success) {
-        navigate('/');
+        navigate('/donations');
       } else {
         setError(response.error || 'Failed to create donation');
       }
     } catch (err) {
-      setError('An error occurred while creating the donation');
+      setError('An error occurred');
       console.error(err);
     } finally {
       setLoading(false);
@@ -98,149 +107,147 @@ export function AddDonationPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto">
-      {/* Header */}
-      <div className="mb-6">
-        <Button variant="outline" size="sm" onClick={() => navigate('/')}>
-          ← Back
-        </Button>
-      </div>
+    <div className="max-w-2xl mx-auto">
+      <h1 className="text-4xl font-display font-black uppercase text-br-navy mb-2">
+        Drop your loot
+      </h1>
+      <p className="text-br-navy/70 mb-8">
+        List what you can give. It stays at home until a volunteer collects it.
+      </p>
 
-      <Card variant="primary">
-        <h1 className="text-3xl font-bold text-dark uppercase tracking-wide mb-2">
-          📦 Add Donation
-        </h1>
-        <p className="text-gray-600 mb-6">
-          List winter clothing available for pickup from your location
-        </p>
+      {error && (
+        <div className="bg-br-red/10 border-3 border-br-red text-br-red px-4 py-3 mb-6 font-medium">
+          {error}
+        </div>
+      )}
 
-        {error && (
-          <div className="bg-danger/10 border-2 border-danger text-danger px-4 py-3 rounded-lg mb-6">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Donor Information */}
+      <form onSubmit={handleSubmit}>
+        <div className="bg-white border-4 border-black p-6 space-y-6">
+          {/* Section 1 */}
           <div>
-            <h2 className="text-lg font-bold text-dark uppercase mb-4 border-b-2 border-gray-200 pb-2">
-              Donor Information
-            </h2>
+            <h2 className="font-display font-bold text-lg mb-4">1 · Who you are</h2>
             <div className="space-y-4">
               <Input
-                label="Your Name"
+                label="Your name"
                 value={formData.donorName}
                 onChange={(e) => handleInputChange('donorName', e.target.value)}
-                placeholder="John Doe"
+                placeholder="Sample name"
                 required
               />
               <Input
-                label="Email"
-                type="email"
-                value={formData.donorEmail}
-                onChange={(e) => handleInputChange('donorEmail', e.target.value)}
-                placeholder="john@example.com"
-                required
-              />
-              <Input
-                label="Phone Number"
-                type="tel"
-                value={formData.donorPhone}
-                onChange={(e) => handleInputChange('donorPhone', e.target.value)}
-                placeholder="(555) 123-4567"
+                label="Phone or email"
+                value={formData.donorPhone || formData.donorEmail}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val.includes('@')) {
+                    handleInputChange('donorEmail', val);
+                    handleInputChange('donorPhone', '');
+                  } else {
+                    handleInputChange('donorPhone', val);
+                    handleInputChange('donorEmail', '');
+                  }
+                }}
+                placeholder="demo@example.com"
+                helperText="Shown only to the volunteer on an active claim."
                 required
               />
             </div>
           </div>
 
-          {/* Pickup Location */}
+          {/* Section 2 */}
           <div>
-            <h2 className="text-lg font-bold text-dark uppercase mb-4 border-b-2 border-gray-200 pb-2">
-              Pickup Location
-            </h2>
-            <div className="space-y-4">
-              <Input
-                label="Address"
-                value={formData.pickupAddress}
-                onChange={(e) => handleInputChange('pickupAddress', e.target.value)}
-                placeholder="123 Main Street, Apt 4B"
-                helperText="Contact details will only be shown to volunteers who claim your items"
-                required
-              />
-              <Input
-                label="Area / Neighborhood"
-                value={formData.pickupArea}
-                onChange={(e) => handleInputChange('pickupArea', e.target.value)}
-                placeholder="Downtown"
-                helperText="Shown publicly to help volunteers plan routes"
-                required
-              />
-            </div>
-          </div>
-
-          {/* Items */}
-          <div>
-            <h2 className="text-lg font-bold text-dark uppercase mb-4 border-b-2 border-gray-200 pb-2">
-              Items Available
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {ITEM_TYPES.map((type) => (
-                <div key={type} className="flex items-center gap-3 bg-light p-3 rounded-lg border-2 border-gray-200">
-                  <span className="text-2xl">{getItemTypeEmoji(type)}</span>
+            <h2 className="font-display font-bold text-lg mb-4">2 · Items</h2>
+            <div className="space-y-3">
+              {items.map((item, index) => (
+                <div key={index} className="flex gap-3">
                   <div className="flex-1">
-                    <label className="text-sm font-bold text-dark uppercase block mb-1">
-                      {formatItemType(type)}
-                    </label>
-                    <Input
+                    <label className="block text-sm font-bold mb-1">Item type</label>
+                    <select
+                      value={item.type}
+                      onChange={(e) => handleItemChange(index, 'type', e.target.value)}
+                      className="w-full px-3 py-2 border-3 border-black bg-white"
+                    >
+                      {ITEM_TYPES.map(type => (
+                        <option key={type} value={type}>
+                          {getItemTypeEmoji(type)} {formatItemType(type)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="w-24">
+                    <label className="block text-sm font-bold mb-1">Quantity</label>
+                    <input
                       type="number"
                       min="0"
-                      value={items[type] || ''}
-                      onChange={(e) => handleItemChange(type, e.target.value)}
-                      placeholder="0"
-                      className="text-center"
+                      value={item.quantity || ''}
+                      onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
+                      className="w-full px-3 py-2 border-3 border-black text-center"
+                      placeholder="2"
                     />
                   </div>
+                  {items.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeItemType(index)}
+                      className="self-end px-3 py-2 border-3 border-black hover:bg-gray-100"
+                    >
+                      ✕
+                    </button>
+                  )}
                 </div>
               ))}
+              {items.length < ITEM_TYPES.length && (
+                <button
+                  type="button"
+                  onClick={addItemType}
+                  className="bg-white border-4 border-black px-5 py-2 font-display text-sm font-bold uppercase hover:bg-gray-100"
+                >
+                  + Add item type
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Notes */}
+          {/* Section 3 */}
           <div>
-            <h2 className="text-lg font-bold text-dark uppercase mb-4 border-b-2 border-gray-200 pb-2">
-              Additional Notes (Optional)
-            </h2>
-            <Textarea
-              label="Notes"
-              value={formData.notes}
-              onChange={(e) => handleInputChange('notes', e.target.value)}
-              placeholder="e.g., Available after 5 PM on weekdays, ring doorbell twice"
-              rows={3}
-            />
+            <h2 className="font-display font-bold text-lg mb-4">3 · Where</h2>
+            <div className="space-y-4">
+              <Input
+                label="Area (public)"
+                value={formData.pickupArea}
+                onChange={(e) => handleInputChange('pickupArea', e.target.value)}
+                placeholder="Maple Nagar"
+                required
+              />
+              <Input
+                label="Pickup address"
+                value={formData.pickupAddress}
+                onChange={(e) => handleInputChange('pickupAddress', e.target.value)}
+                placeholder="12 Example Street"
+                helperText="Hidden from public lists."
+                required
+              />
+              <Textarea
+                label="Notes (optional)"
+                value={formData.notes}
+                onChange={(e) => handleInputChange('notes', e.target.value)}
+                placeholder="Anything a volunteer should know"
+                rows={3}
+              />
+            </div>
           </div>
 
-          {/* Actions */}
-          <div className="flex gap-3 pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => navigate('/')}
-              disabled={loading}
-              fullWidth
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={loading}
-              fullWidth
-            >
-              {loading ? 'Creating...' : 'Create Donation'}
-            </Button>
-          </div>
-        </form>
-      </Card>
+          {/* Submit */}
+          <Button
+            type="submit"
+            variant="primary"
+            fullWidth
+            disabled={loading}
+          >
+            {loading ? 'Listing...' : 'List my items'}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

@@ -1,16 +1,11 @@
-// Claim a run page - volunteers claim donations for delivery to shelters
+// Claim a run page - Blanket Run 3-step style
 
 import { useState, useEffect, FormEvent } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import type { Donation, ShelterRequest, Volunteer, ItemType, ClaimFormData } from '@/types';
+import type { Donation, ShelterRequest, ItemType, ClaimFormData } from '@/types';
 import { dataService } from '@/services';
 import { validateClaimQuantity } from '@/services/logic/quantityLogic';
 import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import { Select } from '@/components/Select';
-import { Input } from '@/components/Input';
-import { Loading } from '@/components/Loading';
-import { EmptyState } from '@/components/EmptyState';
 import { formatItemType, getItemTypeEmoji } from '@/utils/format';
 
 export function ClaimRunPage() {
@@ -19,24 +14,21 @@ export function ClaimRunPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
 
   const [donations, setDonations] = useState<Donation[]>([]);
   const [shelterRequests, setShelterRequests] = useState<ShelterRequest[]>([]);
-  const [volunteers, setVolunteers] = useState<Volunteer[]>([]);
 
+  const [selectedVolunteerId, setSelectedVolunteerId] = useState('');
   const [selectedDonationId, setSelectedDonationId] = useState('');
   const [selectedItemType, setSelectedItemType] = useState<ItemType | ''>('');
-  const [quantity, setQuantity] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const [selectedShelterId, setSelectedShelterId] = useState('');
-  const [selectedVolunteerId, setSelectedVolunteerId] = useState('');
 
   useEffect(() => {
     loadData();
   }, []);
 
   useEffect(() => {
-    // Pre-select donation from navigation state
     if (location.state?.donationId) {
       setSelectedDonationId(location.state.donationId);
     }
@@ -52,9 +44,7 @@ export function ClaimRunPage() {
       ]);
       setDonations(donationsData.filter(d => d.status !== 'Fully claimed'));
       setShelterRequests(sheltersData.filter(s => s.status !== 'Fulfilled'));
-      setVolunteers(volunteersData);
       
-      // Pre-select first volunteer
       if (volunteersData.length > 0) {
         setSelectedVolunteerId(volunteersData[0].id);
       }
@@ -68,32 +58,27 @@ export function ClaimRunPage() {
 
   const selectedDonation = donations.find(d => d.id === selectedDonationId);
   const availableItems = selectedDonation?.items.filter(item => item.available > 0) || [];
-  const selectedItem = selectedDonation?.items.find(item => item.type === selectedItemType);
+  const selectedItem = availableItems.find(item => item.type === selectedItemType);
   const maxQuantity = selectedItem?.available || 0;
+
+  const matchingShelters = selectedItemType
+    ? shelterRequests.filter(s => s.items.some(i => i.type === selectedItemType && i.remaining > 0))
+    : [];
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError('');
 
-    // Validation
     if (!selectedVolunteerId) {
-      setError('Please select a volunteer');
+      setError('Please select volunteer (Step 1)');
       return;
     }
-    if (!selectedDonationId) {
-      setError('Please select a donation');
-      return;
-    }
-    if (!selectedItemType) {
-      setError('Please select an item type');
-      return;
-    }
-    if (!quantity || parseInt(quantity) <= 0) {
-      setError('Please enter a valid quantity');
+    if (!selectedDonationId || !selectedItemType || quantity <= 0) {
+      setError('Please select a load and quantity');
       return;
     }
     if (!selectedShelterId) {
-      setError('Please select a destination shelter');
+      setError('Please select a shelter');
       return;
     }
 
@@ -103,7 +88,7 @@ export function ClaimRunPage() {
       return;
     }
 
-    const validation = validateClaimQuantity(donation, selectedItemType, parseInt(quantity));
+    const validation = validateClaimQuantity(donation, selectedItemType, quantity);
     if (!validation.valid) {
       setError(validation.error || 'Invalid quantity');
       return;
@@ -112,7 +97,7 @@ export function ClaimRunPage() {
     const claimData: ClaimFormData = {
       donationId: selectedDonationId,
       itemType: selectedItemType,
-      quantity: parseInt(quantity),
+      quantity,
       shelterRequestId: selectedShelterId,
       volunteerId: selectedVolunteerId,
     };
@@ -121,15 +106,12 @@ export function ClaimRunPage() {
     try {
       const response = await dataService.createClaim(claimData);
       if (response.success) {
-        setSuccess(true);
-        setTimeout(() => {
-          navigate('/delivery');
-        }, 2000);
+        navigate('/delivery');
       } else {
         setError(response.error || 'Failed to create claim');
       }
     } catch (err) {
-      setError('An error occurred while creating the claim');
+      setError('An error occurred');
       console.error(err);
     } finally {
       setSubmitting(false);
@@ -137,224 +119,210 @@ export function ClaimRunPage() {
   }
 
   if (loading) {
-    return <Loading message="Loading available donations..." />;
+    return (
+      <div className="text-center py-12">
+        <div className="text-2xl font-display font-bold">Loading...</div>
+      </div>
+    );
   }
 
-  if (success) {
+  if (donations.length === 0 || shelterRequests.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto">
-        <Card variant="success">
-          <div className="text-center py-8">
-            <div className="text-6xl mb-4">✅</div>
-            <h2 className="text-2xl font-bold text-success mb-2">Run Claimed Successfully!</h2>
-            <p className="text-gray-600 mb-4">Redirecting to delivery status...</p>
-          </div>
-        </Card>
+      <div className="max-w-4xl mx-auto">
+        <div className="bg-white border-4 border-black p-12 text-center">
+          <div className="text-6xl mb-4">🚚</div>
+          <h3 className="text-xl font-display font-bold mb-2">No runs available</h3>
+          <p className="text-gray-600">
+            {donations.length === 0 ? 'No donations available.' : 'No shelter requests available.'}
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-3xl md:text-4xl font-bold text-white uppercase tracking-wide mb-2">
-          🚚 Claim a Run
-        </h1>
-        <p className="text-gray-300">
-          Select items to pick up from a donor and deliver to a shelter
-        </p>
-      </div>
+    <div className="max-w-6xl mx-auto">
+      <h1 className="text-4xl font-display font-black uppercase text-br-navy mb-2">
+        Build your run
+      </h1>
+      <p className="text-br-navy/70 mb-8">
+        Choose one load and one shelter. Units are held for you once you claim.
+      </p>
 
-      {donations.length === 0 || shelterRequests.length === 0 ? (
-        <Card>
-          <EmptyState
-            icon="🚚"
-            title="No Runs Available"
-            message={
-              donations.length === 0
-                ? 'No donations available for pickup at this time.'
-                : 'No shelter requests available for delivery at this time.'
-            }
-            actionLabel="Go Home"
-            onAction={() => navigate('/')}
-          />
-        </Card>
-      ) : (
-        <form onSubmit={handleSubmit}>
-          <div className="space-y-6">
-            {/* Volunteer Selection */}
-            <Card variant="primary">
-              <h2 className="text-xl font-bold text-dark uppercase mb-4">
-                👤 Select Volunteer
-              </h2>
-              <Select
-                label="Volunteer"
-                value={selectedVolunteerId}
-                onChange={(e) => setSelectedVolunteerId(e.target.value)}
-                required
-              >
-                <option value="">Select a volunteer...</option>
-                {volunteers.map((volunteer) => (
-                  <option key={volunteer.id} value={volunteer.id}>
-                    {volunteer.name}
-                  </option>
-                ))}
-              </Select>
-            </Card>
+      {error && (
+        <div className="bg-br-red/10 border-3 border-br-red text-br-red px-4 py-3 mb-6 font-medium">
+          {error}
+        </div>
+      )}
 
-            {/* Pickup Selection */}
-            <Card variant="primary">
-              <h2 className="text-xl font-bold text-dark uppercase mb-4">
-                📦 Select Pickup
-              </h2>
-              
-              <div className="space-y-4">
-                <Select
-                  label="Donation"
+      <form onSubmit={handleSubmit}>
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Step 1: Pick a load */}
+          <div>
+            <div className="text-xs font-display font-bold uppercase tracking-wide text-br-royal mb-2">
+              STEP 1 OF 3
+            </div>
+            <h2 className="text-2xl font-display font-black mb-4">Pick a load</h2>
+
+            <div className="space-y-3">
+              {availableItems.length === 0 && (
+                <select
                   value={selectedDonationId}
                   onChange={(e) => {
                     setSelectedDonationId(e.target.value);
                     setSelectedItemType('');
-                    setQuantity('');
+                    setQuantity(1);
                   }}
-                  required
+                  className="w-full px-3 py-2 border-3 border-black bg-white mb-3"
                 >
-                  <option value="">Select a donation...</option>
-                  {donations.map((donation) => (
-                    <option key={donation.id} value={donation.id}>
-                      {donation.donorName} - {donation.pickupArea}
+                  <option value="">Choose donation...</option>
+                  {donations.map(d => (
+                    <option key={d.id} value={d.id}>
+                      {d.donorName} · {d.pickupArea}
                     </option>
                   ))}
-                </Select>
+                </select>
+              )}
 
-                {selectedDonation && (
-                  <div className="bg-light p-4 rounded-lg border-2 border-gray-200">
-                    <div className="text-sm text-gray-600 mb-2">
-                      <strong>Donor:</strong> {selectedDonation.donorName}
+              {availableItems.map(item => (
+                <button
+                  key={item.type}
+                  type="button"
+                  onClick={() => {
+                    setSelectedItemType(item.type);
+                    setQuantity(Math.min(1, item.available));
+                    setSelectedShelterId('');
+                  }}
+                  className={`w-full border-4 border-black p-4 text-left transition-colors ${
+                    selectedItemType === item.type
+                      ? 'bg-br-orange/20'
+                      : 'bg-white hover:bg-gray-50'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-3xl">{getItemTypeEmoji(item.type)}</span>
+                    <div className="flex-1">
+                      <div className="font-bold">
+                        {formatItemType(item.type)} · {item.available} left
+                      </div>
+                      <div className="text-sm text-gray-600">
+                        {selectedDonation?.donorName} · {selectedDonation?.pickupArea}
+                      </div>
                     </div>
-                    <div className="text-sm text-gray-600 mb-2">
-                      <strong>Area:</strong> {selectedDonation.pickupArea}
-                    </div>
-                    {selectedDonation.notes && (
-                      <div className="text-sm text-gray-600 italic">
-                        "{selectedDonation.notes}"
+                    {selectedItemType === item.type && (
+                      <div className="px-3 py-1 bg-br-orange border-2 border-black text-xs font-display font-bold uppercase">
+                        CHOSEN
                       </div>
                     )}
                   </div>
-                )}
+                </button>
+              ))}
+            </div>
+          </div>
 
-                {availableItems.length > 0 && (
-                  <>
-                    <Select
-                      label="Item Type"
-                      value={selectedItemType}
-                      onChange={(e) => {
-                        setSelectedItemType(e.target.value as ItemType);
-                        setQuantity('');
-                      }}
-                      required
-                    >
-                      <option value="">Select item type...</option>
-                      {availableItems.map((item) => (
-                        <option key={item.type} value={item.type}>
-                          {getItemTypeEmoji(item.type)} {formatItemType(item.type)} ({item.available} available)
-                        </option>
-                      ))}
-                    </Select>
+          {/* Step 2: Pick a shelter */}
+          <div>
+            <div className="text-xs font-display font-bold uppercase tracking-wide text-br-royal mb-2">
+              STEP 2 OF 3
+            </div>
+            <h2 className="text-2xl font-display font-black mb-4">Pick a shelter</h2>
 
-                    {selectedItemType && (
-                      <Input
-                        label="Quantity"
-                        type="number"
-                        min="1"
-                        max={maxQuantity}
-                        value={quantity}
-                        onChange={(e) => setQuantity(e.target.value)}
-                        helperText={`Maximum: ${maxQuantity}`}
-                        required
-                      />
-                    )}
-                  </>
-                )}
-              </div>
-            </Card>
-
-            {/* Delivery Selection */}
-            <Card variant="primary">
-              <h2 className="text-xl font-bold text-dark uppercase mb-4">
-                🏠 Select Destination
-              </h2>
-              
-              <Select
-                label="Shelter"
-                value={selectedShelterId}
-                onChange={(e) => setSelectedShelterId(e.target.value)}
-                required
-              >
-                <option value="">Select a shelter...</option>
-                {shelterRequests.map((shelter) => (
-                  <option key={shelter.id} value={shelter.id}>
-                    {shelter.shelterName} - {shelter.deliveryArea}
-                  </option>
-                ))}
-              </Select>
-
-              {selectedShelterId && (
-                <div className="bg-light p-4 rounded-lg border-2 border-gray-200 mt-4">
-                  {shelterRequests
-                    .filter((s) => s.id === selectedShelterId)
-                    .map((shelter) => (
-                      <div key={shelter.id}>
-                        <div className="text-sm text-gray-600 mb-2">
-                          <strong>Shelter:</strong> {shelter.shelterName}
-                        </div>
-                        <div className="text-sm text-gray-600 mb-2">
-                          <strong>Area:</strong> {shelter.deliveryArea}
-                        </div>
-                        {shelter.notes && (
-                          <div className="text-sm text-gray-600 italic">
-                            "{shelter.notes}"
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                </div>
-              )}
-            </Card>
-
-            {/* Error Display */}
-            {error && (
-              <div className="bg-danger/10 border-2 border-danger text-danger px-4 py-3 rounded-lg">
-                {error}
+            {!selectedItemType && (
+              <div className="text-sm text-gray-600 italic">
+                Select an item type first...
               </div>
             )}
 
-            {/* Actions */}
-            <Card>
-              <div className="flex gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => navigate('/')}
-                  disabled={submitting}
-                  fullWidth
-                >
-                  Cancel
-                </Button>
+            {selectedItemType && matchingShelters.length === 0 && (
+              <div className="text-sm text-gray-600 italic">
+                No shelters need {formatItemType(selectedItemType)}
+              </div>
+            )}
+
+            {selectedItemType && (
+              <div>
+                <div className="text-sm mb-3">Matching your item:</div>
+                <div className="space-y-3">
+                  {matchingShelters.map(shelter => {
+                    const item = shelter.items.find(i => i.type === selectedItemType);
+                    return (
+                      <button
+                        key={shelter.id}
+                        type="button"
+                        onClick={() => setSelectedShelterId(shelter.id)}
+                        className={`w-full border-4 border-black p-4 text-left transition-colors ${
+                          selectedShelterId === shelter.id
+                            ? 'bg-br-green/20'
+                            : 'bg-white hover:bg-gray-50'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="text-3xl">{getItemTypeEmoji(selectedItemType)}</span>
+                          <div className="flex-1">
+                            <div className="font-bold mb-1">{shelter.shelterName}</div>
+                            <div className="text-sm text-gray-600">
+                              Needs {item?.remaining} {formatItemType(selectedItemType)}, {item?.delivered} already on the way
+                            </div>
+                          </div>
+                          {selectedShelterId === shelter.id && (
+                            <div className="px-3 py-1 bg-br-green border-2 border-black text-xs font-display font-bold uppercase text-white">
+                              CHOSEN
+                            </div>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Step 3: How many */}
+          <div>
+            <div className="text-xs font-display font-bold uppercase tracking-wide text-br-royal mb-2">
+              STEP 3 OF 3
+            </div>
+            <h2 className="text-2xl font-display font-black mb-4">How many?</h2>
+
+            {selectedItemType && (
+              <div className="bg-white border-4 border-black p-6">
+                <div className="flex items-center justify-center gap-4 mb-4">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    disabled={quantity <= 1}
+                    className="w-12 h-12 border-4 border-black font-display text-2xl font-bold disabled:opacity-30 hover:bg-gray-100"
+                  >
+                    −
+                  </button>
+                  <div className="text-6xl font-display font-black">{quantity}</div>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
+                    disabled={quantity >= maxQuantity}
+                    className="w-12 h-12 border-4 border-black font-display text-2xl font-bold disabled:opacity-30 hover:bg-gray-100"
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="text-center text-sm text-gray-600 mb-6">
+                  Most you can take: {maxQuantity}
+                </div>
+
                 <Button
                   type="submit"
-                  variant="success"
-                  disabled={submitting}
+                  variant="primary"
                   fullWidth
+                  disabled={submitting || !selectedShelterId}
                 >
-                  {submitting ? 'Creating Claim...' : '✓ Claim Run'}
+                  {submitting ? 'Claiming...' : 'Review claim'}
                 </Button>
               </div>
-            </Card>
+            )}
           </div>
-        </form>
-      )}
+        </div>
+      </form>
     </div>
   );
 }

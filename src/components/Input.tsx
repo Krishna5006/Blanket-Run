@@ -1,4 +1,4 @@
-// Form input component
+// Form input component - Blanket Run style
 
 import { InputHTMLAttributes, forwardRef } from 'react';
 import clsx from 'clsx';
@@ -16,7 +16,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={inputId} className="block text-sm font-bold text-dark mb-1 uppercase tracking-wide">
+          <label htmlFor={inputId} className="block text-sm font-bold mb-1">
             {label}
           </label>
         )}
@@ -24,21 +24,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           className={clsx(
-            'w-full px-3 py-2 border-2 rounded-lg transition-colors',
-            'focus:outline-none focus:ring-2 focus:ring-primary/50',
+            'w-full px-3 py-2 border-3 border-black transition-colors',
+            'focus:outline-none focus:ring-2 focus:ring-br-royal/50',
             error
-              ? 'border-danger bg-danger/5'
-              : 'border-gray-300 bg-white hover:border-gray-400',
-            props.disabled && 'opacity-50 cursor-not-allowed',
+              ? 'border-br-red bg-br-red/5'
+              : 'bg-white',
+            props.disabled && 'opacity-50 cursor-not-allowed bg-gray-100',
             className
           )}
           {...props}
         />
         {error && (
-          <p className="mt-1 text-sm text-danger font-medium">{error}</p>
+          <p className="mt-1 text-sm text-br-red font-medium">{error}</p>
         )}
         {helperText && !error && (
-          <p className="mt-1 text-sm text-gray-600">{helperText}</p>
+          <p className="mt-1 text-xs text-gray-600">{helperText}</p>
         )}
       </div>
     );

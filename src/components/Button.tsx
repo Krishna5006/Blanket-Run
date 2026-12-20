@@ -1,31 +1,21 @@
-// Game-style button component
+// Blanket Run style button component
 
 import { ButtonHTMLAttributes, forwardRef } from 'react';
 import clsx from 'clsx';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'outline';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: 'primary' | 'secondary' | 'outline';
   fullWidth?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', fullWidth, children, disabled, ...props }, ref) => {
-    const baseClasses = 'font-bold uppercase tracking-wide transition-all duration-150 shadow-game active:shadow-game-active active:translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0';
+  ({ className, variant = 'primary', fullWidth, children, disabled, ...props }, ref) => {
+    const baseClasses = 'font-display font-bold uppercase tracking-wide transition-colors border-4 border-black px-5 py-2.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed';
     
     const variantClasses = {
-      primary: 'bg-primary text-white hover:bg-primary-dark border-b-4 border-primary-dark',
-      secondary: 'bg-secondary text-white hover:bg-secondary-dark border-b-4 border-secondary-dark',
-      success: 'bg-success text-white hover:bg-success-dark border-b-4 border-success-dark',
-      danger: 'bg-danger text-white hover:bg-danger-dark border-b-4 border-danger-dark',
-      warning: 'bg-warning text-dark hover:bg-warning-dark border-b-4 border-warning-dark',
-      outline: 'bg-white text-secondary border-2 border-secondary hover:bg-light-dark',
-    };
-
-    const sizeClasses = {
-      sm: 'px-3 py-1.5 text-xs rounded',
-      md: 'px-4 py-2 text-sm rounded-lg',
-      lg: 'px-6 py-3 text-base rounded-xl',
+      primary: 'bg-br-orange text-black hover:bg-opacity-90',
+      secondary: 'bg-br-royal text-white hover:bg-opacity-90',
+      outline: 'bg-white text-black hover:bg-gray-100',
     };
 
     return (
@@ -34,7 +24,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={clsx(
           baseClasses,
           variantClasses[variant],
-          sizeClasses[size],
           fullWidth && 'w-full',
           className
         )}

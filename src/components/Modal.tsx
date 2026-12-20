@@ -91,6 +91,11 @@ export function ConfirmModal({
   confirmVariant = 'primary',
   isLoading,
 }: ConfirmModalProps) {
+  // Map old variants to new ones
+  const mappedVariant = confirmVariant === 'success' || confirmVariant === 'danger' || confirmVariant === 'warning' 
+    ? 'primary' 
+    : confirmVariant;
+
   return (
     <Modal
       isOpen={isOpen}
@@ -102,7 +107,7 @@ export function ConfirmModal({
           <Button variant="outline" onClick={onClose} disabled={isLoading}>
             Cancel
           </Button>
-          <Button variant={confirmVariant} onClick={onConfirm} disabled={isLoading}>
+          <Button variant={mappedVariant} onClick={onConfirm} disabled={isLoading}>
             {isLoading ? 'Processing...' : confirmLabel}
           </Button>
         </>
