@@ -1,4 +1,4 @@
-// Service selector - returns mock or AWS service based on configuration
+// Service selector - returns mock or AWS direct DynamoDB service
 
 import { mockDataService } from './mockDataService';
 import { awsDataService } from './awsDataService';
