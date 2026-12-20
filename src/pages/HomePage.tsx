@@ -3,6 +3,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { dataService } from '@/services';
+import { Snowflake } from '@/components/Snowflake';
 
 // Import pixel art icons
 import characterIcon from '@/assets/icons/character.png';
@@ -55,39 +56,45 @@ export function HomePage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="max-w-7xl mx-auto relative">
+      {/* Decorative Snowflakes */}
+      <Snowflake className="absolute top-16 right-32 opacity-40" size="lg" />
+      <Snowflake className="absolute top-32 right-64 opacity-30" size="sm" />
+      <Snowflake className="absolute top-48 left-1/3 opacity-20" size="md" />
+      <Snowflake className="absolute bottom-32 left-24 opacity-25" size="lg" />
+
       {/* Hero Section */}
-      <div className="mb-8">
-        <p className="text-sm font-body uppercase tracking-wide mb-4 text-br-navy/70">
-          WINTER IS HERE. START A RUN.
+      <div className="mb-12 relative z-10">
+        <p className="text-xs uppercase tracking-wider mb-6 text-br-navy/80">
+          Winter is here. Start a run.
         </p>
         
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 mb-8">
-          <div className="flex-1">
-            <h1 className="text-5xl md:text-6xl font-display font-black uppercase text-br-navy mb-4 leading-none">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-12 mb-12">
+          <div className="flex-1 max-w-xl">
+            <h1 className="text-6xl md:text-7xl font-black uppercase text-br-navy mb-6 leading-none tracking-tight">
               BLANKET<br />RUN
             </h1>
-            <p className="text-lg text-br-navy mb-6 max-w-md">
+            <p className="text-base text-br-navy/90 mb-8 leading-relaxed">
               Carry warm clothes straight from a donor's door to a shelter. No collection centre: pick a load, pick a shelter, deliver.
             </p>
             
             {/* Action Buttons */}
-            <div className="flex flex-wrap gap-3 mb-6">
+            <div className="flex flex-wrap gap-4 mb-6">
               <button
                 onClick={() => navigate('/claim')}
-                className="bg-br-orange border-4 border-black px-6 py-3 font-display text-sm font-bold uppercase hover:bg-opacity-90 transition-colors"
+                className="bg-br-orange border-4 border-black px-6 py-3 font-black text-sm uppercase hover:bg-opacity-90 transition-colors"
               >
                 Claim a run
               </button>
               <button
                 onClick={() => navigate('/add-donation')}
-                className="bg-white border-4 border-black px-6 py-3 font-display text-sm font-bold uppercase hover:bg-gray-100 transition-colors"
+                className="bg-white border-4 border-black px-6 py-3 font-black text-sm uppercase hover:bg-gray-100 transition-colors"
               >
                 I have items
               </button>
               <button
                 onClick={() => navigate('/add-shelter-request')}
-                className="bg-white border-4 border-black px-6 py-3 font-display text-sm font-bold uppercase hover:bg-gray-100 transition-colors"
+                className="bg-white border-4 border-black px-6 py-3 font-black text-sm uppercase hover:bg-gray-100 transition-colors"
               >
                 We need items
               </button>
@@ -96,87 +103,87 @@ export function HomePage() {
 
           {/* Pixel Art Character */}
           <div className="flex-shrink-0">
-            <img src={characterIcon} alt="Delivery character" className="w-48 h-48 object-contain" />
+            <img src={characterIcon} alt="Delivery character" className="w-64 h-64 object-contain" style={{ imageRendering: 'pixelated' }} />
           </div>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white border-4 border-black p-4">
-            <div className="flex items-center gap-3 mb-2">
-              <img src={clothingIcon} alt="Items ready" className="w-10 h-10 object-contain" />
-              <div className="text-4xl font-display font-black">{stats.itemsReady}</div>
+        {/* Stats Cards - Single Row */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-white border-4 border-black p-6">
+            <div className="flex items-center justify-between mb-3">
+              <div className="text-5xl font-black">{stats.itemsReady}</div>
+              <img src={clothingIcon} alt="Items ready" className="w-12 h-12 object-contain" style={{ imageRendering: 'pixelated' }} />
             </div>
-            <div className="text-xs font-display font-bold uppercase tracking-wide">
-              ITEMS READY TO GO
-            </div>
-          </div>
-
-          <div className="bg-white border-4 border-black p-4">
-            <div className="flex items-center gap-3 mb-2">
-              <img src={capIcon} alt="Items needed" className="w-10 h-10 object-contain" />
-              <div className="text-4xl font-display font-black">{stats.itemsNeeded}</div>
-            </div>
-            <div className="text-xs font-display font-bold uppercase tracking-wide">
-              ITEMS STILL NEEDED
+            <div className="text-xs font-black uppercase tracking-wide">
+              Items ready to go
             </div>
           </div>
 
-          <div className="bg-white border-4 border-black p-4">
-            <div className="flex items-center gap-3 mb-2">
-              <img src={snowflakeIcon} alt="Runs in progress" className="w-10 h-10 object-contain" />
-              <div className="text-4xl font-display font-black">{stats.runsInProgress}</div>
+          <div className="bg-white border-4 border-black p-6">
+            <div className="flex items-center justify-between mb-3">
+              <div className="text-5xl font-black">{stats.itemsNeeded}</div>
+              <img src={capIcon} alt="Items needed" className="w-12 h-12 object-contain" style={{ imageRendering: 'pixelated' }} />
             </div>
-            <div className="text-xs font-display font-bold uppercase tracking-wide">
-              RUNS IN PROGRESS
+            <div className="text-xs font-black uppercase tracking-wide">
+              Items still needed
             </div>
           </div>
 
-          <div className="bg-white border-4 border-black p-4">
-            <div className="flex items-center gap-3 mb-2">
-              <img src={blanketIcon} alt="Items delivered" className="w-10 h-10 object-contain" />
-              <div className="text-4xl font-display font-black">{stats.itemsDelivered}</div>
+          <div className="bg-white border-4 border-black p-6">
+            <div className="flex items-center justify-between mb-3">
+              <div className="text-5xl font-black">{stats.runsInProgress}</div>
+              <img src={snowflakeIcon} alt="Runs in progress" className="w-12 h-12 object-contain" style={{ imageRendering: 'pixelated' }} />
             </div>
-            <div className="text-xs font-display font-bold uppercase tracking-wide">
-              ITEMS DELIVERED
+            <div className="text-xs font-black uppercase tracking-wide">
+              Runs in progress
+            </div>
+          </div>
+
+          <div className="bg-white border-4 border-black p-6">
+            <div className="flex items-center justify-between mb-3">
+              <div className="text-5xl font-black">{stats.itemsDelivered}</div>
+              <img src={blanketIcon} alt="Items delivered" className="w-12 h-12 object-contain" style={{ imageRendering: 'pixelated' }} />
+            </div>
+            <div className="text-xs font-black uppercase tracking-wide">
+              Items delivered
             </div>
           </div>
         </div>
       </div>
 
       {/* How a run works */}
-      <div className="mt-12">
-        <h2 className="text-3xl font-display font-black uppercase text-br-navy mb-6">
+      <div className="mt-16 relative z-10">
+        <h2 className="text-4xl font-black uppercase text-br-navy mb-8">
           How a run works
         </h2>
         
-        <div className="grid md:grid-cols-3 gap-4">
+        <div className="grid md:grid-cols-3 gap-6">
           <div className="bg-white border-4 border-black p-6">
-            <div className="text-xs font-display font-bold uppercase tracking-wide text-br-royal mb-3">
-              LEVEL 1
+            <div className="text-xs font-black uppercase tracking-wide text-br-royal mb-3">
+              Level 1
             </div>
-            <h3 className="text-xl font-display font-bold mb-2">Claim</h3>
-            <p className="text-sm text-gray-700">
+            <h3 className="text-2xl font-black mb-3">Claim</h3>
+            <p className="text-sm leading-relaxed">
               Choose items at one home and a shelter that needs them.
             </p>
           </div>
 
           <div className="bg-white border-4 border-black p-6">
-            <div className="text-xs font-display font-bold uppercase tracking-wide text-br-royal mb-3">
-              LEVEL 2
+            <div className="text-xs font-black uppercase tracking-wide text-br-royal mb-3">
+              Level 2
             </div>
-            <h3 className="text-xl font-display font-bold mb-2">Pick up</h3>
-            <p className="text-sm text-gray-700">
+            <h3 className="text-2xl font-black mb-3">Pick up</h3>
+            <p className="text-sm leading-relaxed">
               Visit the donor and tap Confirm pickup.
             </p>
           </div>
 
           <div className="bg-white border-4 border-black p-6">
-            <div className="text-xs font-display font-bold uppercase tracking-wide text-br-royal mb-3">
-              LEVEL 3
+            <div className="text-xs font-black uppercase tracking-wide text-br-royal mb-3">
+              Level 3
             </div>
-            <h3 className="text-xl font-display font-bold mb-2">Deliver</h3>
-            <p className="text-sm text-gray-700">
+            <h3 className="text-2xl font-black mb-3">Deliver</h3>
+            <p className="text-sm leading-relaxed">
               Drop off and tap Mark delivered. The request updates.
             </p>
           </div>

@@ -22,27 +22,27 @@ export function Layout({ children }: LayoutProps) {
   const location = useLocation();
 
   return (
-    <div className="min-h-screen bg-br-cream">
+    <div className="min-h-screen bg-br-blue">
       {/* Header */}
       <header className="bg-br-navy border-b-4 border-black">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-3">
-              <img src={characterIcon} alt="Blanket Run" className="w-10 h-10 object-contain" />
-              <h1 className="text-xl md:text-2xl font-display font-black text-white uppercase tracking-tight">
+            <Link to="/" className="flex items-center gap-2">
+              <img src={characterIcon} alt="Blanket Run" className="w-7 h-7 object-contain" style={{ imageRendering: 'pixelated' }} />
+              <h1 className="text-base font-black text-white uppercase tracking-tight">
                 BLANKET RUN
               </h1>
             </Link>
-            <div className="bg-br-yellow border-3 border-black px-3 py-1 font-display text-xs font-bold uppercase tracking-wide">
-              SAMPLE DATA
+            <div className="bg-br-yellow border-3 border-black px-3 py-1 text-xs font-black uppercase">
+              Sample data
             </div>
           </div>
         </div>
       </header>
 
       {/* Navigation */}
-      <nav className="bg-white border-b-4 border-black sticky top-0 z-40">
-        <div className="container mx-auto px-2">
+      <nav className="bg-br-navy border-b-4 border-black">
+        <div className="container mx-auto px-4">
           <div className="flex overflow-x-auto">
             {navItems.map((item) => {
               const isActive = 
@@ -55,10 +55,10 @@ export function Layout({ children }: LayoutProps) {
                   key={item.path}
                   to={item.path}
                   className={clsx(
-                    'px-4 py-3 font-display text-xs font-bold uppercase tracking-wide whitespace-nowrap transition-colors border-b-4',
+                    'px-4 py-2.5 text-xs font-black uppercase tracking-wide whitespace-nowrap transition-colors border-r-2 border-black/20 last:border-r-0',
                     isActive
-                      ? 'bg-br-navy text-white border-black'
-                      : 'text-br-navy border-transparent hover:bg-gray-100'
+                      ? 'bg-white text-br-navy'
+                      : 'text-white hover:bg-white/10'
                   )}
                 >
                   {item.label}
@@ -70,8 +70,8 @@ export function Layout({ children }: LayoutProps) {
       </nav>
 
       {/* Main Content */}
-      <main className="bg-br-blue min-h-[calc(100vh-180px)]">
-        <div className="container mx-auto px-4 py-8">
+      <main className="min-h-[calc(100vh-140px)]">
+        <div className="container mx-auto px-4 py-10">
           {children}
         </div>
       </main>

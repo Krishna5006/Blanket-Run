@@ -18,8 +18,9 @@ export default {
         'br-royal': '#2850c7',
       },
       fontFamily: {
-        display: ['Unbounded', 'system-ui', 'sans-serif'],
-        body: ['Inter', 'system-ui', 'sans-serif'],
+        pixel: ['BlockCraft', 'Courier New', 'monospace'],
+        display: ['BlockCraft', 'Courier New', 'monospace'],
+        body: ['BlockCraft', 'Courier New', 'monospace'],
       },
     },
   },
