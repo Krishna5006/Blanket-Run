@@ -41,13 +41,18 @@ export function Layout({ children }: LayoutProps) {
       <FallingSnowflakes />
       
       {/* Header with Navigation on same line */}
-      <header className="bg-br-navy border-b-4 border-black relative z-50">
+      <header className="bg-white border-b-4 border-black relative z-50">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between py-3">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 flex-shrink-0">
               <img src={characterIcon} alt="Blanket Run" className="w-7 h-7 object-contain" style={{ imageRendering: 'pixelated' }} />
-              <h1 className="text-base font-display uppercase tracking-tight text-white">
+              <h1 
+                className="text-base font-display uppercase tracking-tight text-br-navy"
+                style={{
+                  textShadow: '3px 3px 0 rgba(255, 255, 255, 0.8), 4px 4px 0 rgba(0, 0, 0, 0.3)'
+                }}
+              >
                 BLANKET RUN
               </h1>
             </Link>
@@ -67,8 +72,8 @@ export function Layout({ children }: LayoutProps) {
                     className={clsx(
                       'px-4 py-2 font-display text-xs uppercase tracking-wide whitespace-nowrap transition-colors',
                       isActive
-                        ? 'bg-white text-br-navy'
-                        : 'text-white hover:bg-white/10'
+                        ? 'bg-br-navy text-white'
+                        : 'text-br-navy hover:bg-gray-100'
                     )}
                   >
                     {item.label}

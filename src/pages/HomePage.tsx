@@ -91,7 +91,12 @@ export function HomePage() {
         
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-12 mb-12">
           <div className="flex-1 max-w-xl">
-            <h1 className="font-display text-6xl md:text-7xl uppercase text-br-navy mb-6 leading-none tracking-tight">
+            <h1 
+              className="font-display text-6xl md:text-7xl uppercase text-br-navy mb-6 leading-none tracking-tight"
+              style={{
+                textShadow: '6px 6px 0 rgba(255, 255, 255, 1), 8px 8px 0 rgba(0, 0, 0, 0.3)'
+              }}
+            >
               BLANKET<br />RUN
             </h1>
             <p className="font-body text-base text-br-navy/90 mb-8 leading-relaxed">

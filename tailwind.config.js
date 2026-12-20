@@ -8,7 +8,7 @@ export default {
     extend: {
       colors: {
         // Blanket Run exact colors
-        'br-blue': '#a8c7dd',
+        'br-blue': '#BFE0F7',  // Light sky blue background
         'br-navy': '#1a2332',
         'br-orange': '#ff9f4a',
         'br-green': '#2d7a4f',
