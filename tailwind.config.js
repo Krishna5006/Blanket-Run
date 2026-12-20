@@ -18,9 +18,9 @@ export default {
         'br-royal': '#2850c7',
       },
       fontFamily: {
-        pixel: ['BlockCraft', 'Courier New', 'monospace'],
-        display: ['BlockCraft', 'Courier New', 'monospace'],
-        body: ['BlockCraft', 'Courier New', 'monospace'],
+        pixel: ['Silkscreen', 'monospace'],
+        display: ['Archivo Black', 'sans-serif'],
+        body: ['Inter', 'system-ui', 'sans-serif'],
       },
     },
   },

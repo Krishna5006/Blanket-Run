@@ -2,25 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: 'BlockCraft';
-  src: url('./assets/fonts/BlockCraft.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
 @layer base {
   body {
     @apply bg-br-blue;
-    font-family: 'BlockCraft', 'Courier New', monospace;
-    -webkit-font-smoothing: none;
-    -moz-osx-font-smoothing: grayscale;
-    image-rendering: pixelated;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'BlockCraft', 'Courier New', monospace;
+    font-family: 'Archivo Black', sans-serif;
   }
 
   * {
@@ -37,9 +26,15 @@
     border: 3px solid #000;
   }
 
-  .pixel-text {
-    font-family: 'BlockCraft', 'Courier New', monospace;
-    -webkit-font-smoothing: none;
-    -moz-osx-font-smoothing: grayscale;
+  .font-pixel {
+    font-family: 'Silkscreen', 'Courier New', monospace;
+  }
+
+  .font-display {
+    font-family: 'Archivo Black', sans-serif;
+  }
+
+  .font-body {
+    font-family: 'Inter', system-ui, sans-serif;
   }
 }
