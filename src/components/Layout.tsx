@@ -28,7 +28,7 @@ export function Layout({ children }: LayoutProps) {
   const navigate = useNavigate();
   const { user, signOutUser } = useAuth();
   const [showSampleDataModal, setShowSampleDataModal] = useState(false);
-  const [sampleDataLoaded, setSampleDataLoaded] = useState(mockDataService.isSampleDataLoaded());
+  const [sampleDataLoaded] = useState(mockDataService.isSampleDataLoaded());
 
   async function handleSignOut() {
     await signOutUser();
@@ -38,18 +38,16 @@ export function Layout({ children }: LayoutProps) {
   async function handleLoadSampleData() {
     const response = await mockDataService.loadSampleData();
     if (response.success) {
-      setSampleDataLoaded(true);
       // Reload the page to refresh all data
-      window.location.reload();
+      window.location.href = '/';
     }
   }
 
   async function handleRemoveSampleData() {
     const response = await mockDataService.clearAllData();
     if (response.success) {
-      setSampleDataLoaded(false);
-      // Reload the page to show empty state
-      window.location.reload();
+      // Force reload to home page to show empty state
+      window.location.href = '/';
     }
   }
 
