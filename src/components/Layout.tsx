@@ -50,7 +50,7 @@ export function Layout({ children }: LayoutProps) {
               <h1 
                 className="text-base font-display uppercase tracking-tight text-br-navy"
                 style={{
-                  textShadow: '3px 3px 0 rgba(255, 255, 255, 0.8), 4px 4px 0 rgba(0, 0, 0, 0.3)'
+                  textShadow: '2px 0 0 #fff, 4px 0 0 #fff, 0 2px 0 #fff, 0 4px 0 #fff, 2px 2px 0 #fff, 4px 4px 0 #fff, 2px 4px 0 #fff, 4px 2px 0 #fff'
                 }}
               >
                 BLANKET RUN
