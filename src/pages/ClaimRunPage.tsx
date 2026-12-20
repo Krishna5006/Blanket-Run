@@ -18,6 +18,10 @@ export function ClaimRunPage() {
 
   const [donations, setDonations] = useState<Donation[]>([]);
   const [shelterRequests, setShelterRequests] = useState<ShelterRequest[]>([]);
+  
+  // New state for area selection
+  const [selectedArea, setSelectedArea] = useState<string>('');
+  const [showAreaSelection, setShowAreaSelection] = useState(true);
 
   const [selectedVolunteerId, setSelectedVolunteerId] = useState('');
   const [selectedDonationId, setSelectedDonationId] = useState('');
@@ -68,6 +72,14 @@ export function ClaimRunPage() {
   const matchingShelters = selectedItemType
     ? shelterRequests.filter(s => s.items.some(i => i.type === selectedItemType && i.remaining > 0))
     : [];
+  
+  // Get unique areas from donations
+  const uniqueAreas = Array.from(new Set(donations.map(d => d.pickupArea))).sort();
+  
+  // Filter donations by selected area
+  const filteredDonations = selectedArea 
+    ? donations.filter(d => d.pickupArea === selectedArea)
+    : donations;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -151,8 +163,8 @@ export function ClaimRunPage() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h1 className="text-4xl font-display font-black uppercase text-br-navy mb-2">
-        Build your run
+      <h1 className="text-5xl font-display font-black uppercase text-br-navy mb-2">
+        BUILD YOUR RUN
       </h1>
       <p className="text-br-navy/70 mb-8">
         Choose one load and one shelter. Units are held for you once you claim.
@@ -164,8 +176,53 @@ export function ClaimRunPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit}>
-        <div className="grid lg:grid-cols-3 gap-6">
+      {/* Area Selection Step */}
+      {showAreaSelection && !selectedArea ? (
+        <div className="max-w-2xl mx-auto">
+          <div className="retro-card bg-white p-8">
+            <h2 className="text-3xl font-display font-black mb-6 text-center">Choose Destination</h2>
+            <p className="text-gray-600 mb-6 text-center">Select an area to see available donations</p>
+            
+            <div className="grid grid-cols-1 gap-4">
+              {uniqueAreas.map(area => (
+                <button
+                  key={area}
+                  type="button"
+                  onClick={() => {
+                    setSelectedArea(area);
+                    setShowAreaSelection(false);
+                  }}
+                  className="retro-card bg-br-blue/10 hover:bg-br-blue/20 p-5 text-left border-4 border-br-navy transition-colors"
+                >
+                  <div className="font-display font-bold text-xl">{area}</div>
+                  <div className="text-sm text-gray-600 mt-1">
+                    {donations.filter(d => d.pickupArea === area).length} donation{donations.filter(d => d.pickupArea === area).length !== 1 ? 's' : ''} available
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit}>
+          {/* Back to Area Selection Button */}
+          {selectedArea && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedArea('');
+                setShowAreaSelection(true);
+                setSelectedDonationId('');
+                setSelectedItemType('');
+                setSelectedShelterId('');
+              }}
+              className="retro-button bg-gray-200 hover:bg-gray-300 px-4 py-2 font-display text-xs uppercase mb-6"
+            >
+              ← Back to Choose Area
+            </button>
+          )}
+
+          <div className="grid lg:grid-cols-3 gap-6">
           {/* Step 1: Pick a load */}
           <div>
             <div className="text-xs font-display font-bold uppercase tracking-wide text-br-royal mb-2">
@@ -173,8 +230,16 @@ export function ClaimRunPage() {
             </div>
             <h2 className="text-2xl font-display font-black mb-4">Pick a load</h2>
 
+            {/* Show selected area in a box */}
+            {selectedArea && (
+              <div className="retro-card bg-br-blue/10 border-br-navy p-3 mb-4">
+                <div className="text-xs uppercase font-bold text-gray-600 mb-1">Selected Area:</div>
+                <div className="font-display font-bold text-lg">{selectedArea}</div>
+              </div>
+            )}
+
             <div className="space-y-3">
-              {availableItems.length === 0 && (
+              {availableItems.length === 0 && filteredDonations.length > 0 && (
                 <select
                   value={selectedDonationId}
                   onChange={(e) => {
@@ -185,7 +250,7 @@ export function ClaimRunPage() {
                   className="w-full px-3 py-2 border-3 border-black bg-white mb-3"
                 >
                   <option value="">Choose donation...</option>
-                  {donations.map(d => (
+                  {filteredDonations.map(d => (
                     <option key={d.id} value={d.id}>
                       {d.donorName} · {d.pickupArea}
                     </option>
@@ -332,6 +397,7 @@ export function ClaimRunPage() {
           </div>
         </div>
       </form>
+      )}
     </div>
   );
 }

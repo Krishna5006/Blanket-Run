@@ -98,45 +98,40 @@ export function DonationsPage() {
             <div key={donation.id} className="bg-white retro-card p-5">
               {/* Header */}
               <div className="flex items-start justify-between mb-4">
-                <div>
+                <div className="flex-1">
                   <h3 className="font-display font-bold text-lg mb-1">
                     {donation.donorName}
                   </h3>
-                  <div className="text-xs font-bold uppercase tracking-wide text-gray-600">
+                  <div className="text-xs font-bold uppercase tracking-widest text-gray-500">
                     {donation.pickupArea}
                   </div>
-                </div>
-                <div className={`px-2 py-1 border-2 border-black text-xs font-display font-bold uppercase ${
-                  donation.status === 'Available' ? 'bg-br-green/20 text-br-green' :
-                  donation.status === 'Partially claimed' ? 'bg-br-orange/20 text-br-orange' :
-                  'bg-gray-200 text-gray-700'
-                }`}>
-                  {donation.status === 'Available' ? 'AVAILABLE' :
-                   donation.status === 'Partially claimed' ? 'PARTIALLY CLAIMED' :
-                   'FULLY CLAIMED'}
                 </div>
               </div>
 
               {/* Items */}
-              <div className="space-y-2 mb-4">
+              <div className="space-y-3 mb-4">
                 {donation.items.map((item) => (
-                  <div key={item.type} className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <img src={getItemTypeIcon(item.type)} alt={item.type} className="w-6 h-6 object-contain" />
-                      <span className="font-medium text-sm">{formatItemType(item.type)}</span>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-bold">
-                        <span className="text-sm">{item.available}</span>
-                        <span className="text-gray-500 text-xs"> of {item.total} left</span>
+                  <div key={item.type} className="flex items-center gap-3">
+                    <img 
+                      src={getItemTypeIcon(item.type)} 
+                      alt={item.type} 
+                      className="w-10 h-10 object-contain" 
+                      style={{ imageRendering: 'pixelated' }}
+                    />
+                    <div className="flex-1">
+                      <div className="font-bold text-base">{formatItemType(item.type)}</div>
+                      <div className="text-sm text-gray-600">
+                        {item.available} of {item.total} left
                       </div>
-                      {item.available < item.total && (
-                        <div className={`text-xs px-2 py-0.5 border-2 border-black inline-block ${
-                          item.available === 0 ? 'bg-gray-200' : 'bg-br-orange/20'
-                        }`}>
-                          {item.available === 0 ? 'FULLY CLAIMED' : 'PARTIALLY CLAIMED'}
-                        </div>
-                      )}
+                    </div>
+                    <div className={`px-3 py-1 border-2 border-black text-xs font-bold uppercase whitespace-nowrap ${
+                      item.available === item.total ? 'bg-br-green text-white' :
+                      item.available > 0 ? 'bg-br-orange text-white' :
+                      'bg-gray-300 text-gray-700'
+                    }`}>
+                      {item.available === item.total ? 'AVAILABLE' :
+                       item.available > 0 ? 'PARTIALLY CLAIMED' :
+                       'FULLY CLAIMED'}
                     </div>
                   </div>
                 ))}

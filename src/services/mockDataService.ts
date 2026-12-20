@@ -186,16 +186,8 @@ class MockDataService implements DataService {
   private readonly STORAGE_KEY = 'blanket-run-sample-data-loaded';
 
   constructor() {
-    // Check if sample data was loaded before
-    const loaded = localStorage.getItem(this.STORAGE_KEY);
-    if (loaded === 'true') {
-      this.sampleDataLoaded = true;
-      // Auto-load sample data if it was previously loaded
-      this.donations = JSON.parse(JSON.stringify(sampleDonations));
-      this.shelterRequests = JSON.parse(JSON.stringify(sampleShelterRequests));
-      this.claims = JSON.parse(JSON.stringify(sampleClaims));
-      this.activityLog = JSON.parse(JSON.stringify(sampleActivityLog));
-    }
+    // Start fresh - no auto-load
+    // User must explicitly click "Load Sample Data" button
   }
 
   // Helper to simulate API delay (disabled for instant loading)

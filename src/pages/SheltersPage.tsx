@@ -111,47 +111,56 @@ export function SheltersPage() {
                 <h3 className="font-display font-bold text-lg mb-1">
                   {request.shelterName}
                 </h3>
-                <div className="text-xs font-bold uppercase tracking-wide text-gray-600 mb-4">
+                <div className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-4">
                   {request.deliveryArea}
                 </div>
 
                 {/* Main Item Display */}
                 {request.items.length > 0 && (
                   <div className="mb-4">
-                    <div className="flex items-center gap-3 mb-2">
-                      <img src={getItemTypeIcon(request.items[0].type)} alt={request.items[0].type} className="w-10 h-10 object-contain" />
+                    <div className="flex items-center gap-3 mb-3">
+                      <img 
+                        src={getItemTypeIcon(request.items[0].type)} 
+                        alt={request.items[0].type} 
+                        className="w-12 h-12 object-contain" 
+                        style={{ imageRendering: 'pixelated' }}
+                      />
                       <div className="flex-1">
-                        <div className="text-2xl font-display font-black">
+                        <div className="text-3xl font-display font-black leading-none">
                           {request.items[0].remaining}
                         </div>
-                        <div className="text-xs uppercase font-bold">
+                        <div className="text-sm mt-1">
                           {formatItemType(request.items[0].type)} still needed
                         </div>
                       </div>
                     </div>
 
                     {/* Progress Bar */}
-                    <div className="flex h-6 border-3 border-black mb-2">
+                    <div className="flex h-7 border-3 border-black mb-2">
                       {/* Green: Delivered */}
                       {totalDelivered > 0 && (
                         <div
-                          className="bg-br-green"
+                          className="bg-br-green flex items-center justify-center text-xs font-bold text-white"
                           style={{ width: `${(totalDelivered / totalAsked) * 100}%` }}
-                        />
+                        >
+                          {totalDelivered > 0 && <span className="px-1">█</span>}
+                        </div>
                       )}
                       {/* Orange: On the way */}
                       {totalOnWay > 0 && (
                         <div
-                          className="bg-br-orange"
+                          className="bg-br-orange flex items-center justify-center text-xs font-bold text-white"
                           style={{ width: `${(totalOnWay / totalAsked) * 100}%` }}
-                        />
+                        >
+                          {totalOnWay > 0 && <span className="px-1">█</span>}
+                        </div>
                       )}
                       {/* Light gray: Open */}
                       <div className="flex-1 bg-gray-200" />
                     </div>
 
                     {/* Stats */}
-                    <div className="flex justify-between text-xs">
+                    <div className="flex justify-between text-xs mb-3">
                       <span>
                         <strong>{totalDelivered}</strong> delivered · <strong>{totalOnWay}</strong> on the way
                       </span>
@@ -161,14 +170,14 @@ export function SheltersPage() {
                 )}
 
                 {request.notes && (
-                  <p className="text-sm text-gray-700 mb-4 italic">
+                  <p className="text-sm text-gray-700 mb-4">
                     {request.notes}
                   </p>
                 )}
 
                 <button
                   onClick={() => navigate('/claim', { state: { shelterId: request.id } })}
-                  className="retro-button w-full bg-br-royal py-2.5 font-display text-sm font-bold uppercase text-white hover:bg-opacity-90 transition-colors"
+                  className="retro-button w-full bg-br-royal py-3 font-display text-sm font-bold uppercase text-white hover:bg-opacity-90 transition-colors"
                 >
                   Help this shelter
                 </button>
