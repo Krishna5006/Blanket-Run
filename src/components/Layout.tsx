@@ -1,10 +1,12 @@
 // Main layout component with navigation - Blanket Run style
 
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import characterIcon from '@/assets/icons/character.png';
 import { FallingSnowflakes } from './FallingSnowflakes';
+import { LoadSampleDataModal } from './LoadSampleDataModal';
+import { mockDataService } from '@/services/mockDataService';
 
 interface LayoutProps {
   children: ReactNode;
@@ -21,6 +23,17 @@ const navItems = [
 
 export function Layout({ children }: LayoutProps) {
   const location = useLocation();
+  const [showSampleDataModal, setShowSampleDataModal] = useState(false);
+  const [sampleDataLoaded, setSampleDataLoaded] = useState(mockDataService.isSampleDataLoaded());
+
+  async function handleLoadSampleData() {
+    const response = await mockDataService.loadSampleData();
+    if (response.success) {
+      setSampleDataLoaded(true);
+      // Reload the page to refresh all data
+      window.location.reload();
+    }
+  }
 
   return (
     <div className="min-h-screen bg-br-blue">
@@ -64,10 +77,19 @@ export function Layout({ children }: LayoutProps) {
               })}
             </nav>
 
-            {/* Badge */}
-            <div className="bg-br-yellow border-3 border-black px-3 py-1 font-display text-xs uppercase flex-shrink-0">
-              Sample data
-            </div>
+            {/* Load Sample Data Button */}
+            {!sampleDataLoaded ? (
+              <button
+                onClick={() => setShowSampleDataModal(true)}
+                className="retro-button bg-br-yellow px-4 py-2 font-display text-xs uppercase flex-shrink-0"
+              >
+                SAMPLE DATA
+              </button>
+            ) : (
+              <div className="bg-br-green border-3 border-black px-3 py-1 font-display text-xs uppercase flex-shrink-0 text-white">
+                DATA LOADED
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -78,6 +100,13 @@ export function Layout({ children }: LayoutProps) {
           {children}
         </div>
       </main>
+
+      {/* Load Sample Data Modal */}
+      <LoadSampleDataModal
+        isOpen={showSampleDataModal}
+        onClose={() => setShowSampleDataModal(false)}
+        onConfirm={handleLoadSampleData}
+      />
     </div>
   );
 }
