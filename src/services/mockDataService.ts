@@ -186,8 +186,16 @@ class MockDataService implements DataService {
   private readonly STORAGE_KEY = 'blanket-run-sample-data-loaded';
 
   constructor() {
-    // Start fresh - no auto-load
-    // User must explicitly click "Load Sample Data" button
+    // Check localStorage - if data was loaded before, load it again
+    const loaded = localStorage.getItem(this.STORAGE_KEY);
+    if (loaded === 'true') {
+      this.sampleDataLoaded = true;
+      this.donations = JSON.parse(JSON.stringify(sampleDonations));
+      this.shelterRequests = JSON.parse(JSON.stringify(sampleShelterRequests));
+      this.claims = JSON.parse(JSON.stringify(sampleClaims));
+      this.activityLog = JSON.parse(JSON.stringify(sampleActivityLog));
+    }
+    // Otherwise start fresh with empty arrays (00 everywhere)
   }
 
   // Helper to simulate API delay (disabled for instant loading)
@@ -617,14 +625,16 @@ class MockDataService implements DataService {
     this.activityLog = [];
     this.sampleDataLoaded = false;
     
-    // Clear the persisted state
+    // Clear the persisted state - critical for fresh start
     localStorage.removeItem(this.STORAGE_KEY);
 
     return { success: true };
   }
 
   isSampleDataLoaded(): boolean {
-    return this.sampleDataLoaded;
+    // Check localStorage to persist state across refreshes
+    const loaded = localStorage.getItem(this.STORAGE_KEY);
+    return loaded === 'true';
   }
 }
 

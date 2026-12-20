@@ -36,6 +36,15 @@ export function Layout({ children }: LayoutProps) {
     }
   }
 
+  async function handleRemoveSampleData() {
+    const response = await mockDataService.clearAllData();
+    if (response.success) {
+      setSampleDataLoaded(false);
+      // Reload the page to show empty state
+      window.location.reload();
+    }
+  }
+
   return (
     <div className="min-h-screen bg-br-blue">
       {/* Falling Snowflakes Animation */}
@@ -83,7 +92,7 @@ export function Layout({ children }: LayoutProps) {
               })}
             </nav>
 
-            {/* Load Sample Data Button */}
+            {/* Load/Remove Sample Data Button */}
             {!sampleDataLoaded ? (
               <button
                 onClick={() => setShowSampleDataModal(true)}
@@ -92,9 +101,12 @@ export function Layout({ children }: LayoutProps) {
                 SAMPLE DATA
               </button>
             ) : (
-              <div className="bg-br-green border-3 border-black px-3 py-1 font-display text-xs uppercase flex-shrink-0 text-white">
-                DATA LOADED
-              </div>
+              <button
+                onClick={handleRemoveSampleData}
+                className="retro-button bg-br-red px-4 py-2 font-display text-xs uppercase flex-shrink-0 text-white"
+              >
+                REMOVE DATA
+              </button>
             )}
           </div>
         </div>
