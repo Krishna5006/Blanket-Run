@@ -31,7 +31,7 @@ export function validatePhone(phone: string): { valid: boolean; error?: string }
   const trimmedPhone = phone.trim();
 
   // Remove common formatting characters
-  const digitsOnly = trimmedPhone.replace(/[\s\(\)\-\+]/g, '');
+  const digitsOnly = trimmedPhone.replace(/[\s()+-]/g, '');
   
   // Check if it's all digits and reasonable length (10-15 digits)
   if (!/^\d{10,15}$/.test(digitsOnly)) {

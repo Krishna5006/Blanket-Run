@@ -29,8 +29,9 @@ export function AuthPage() {
     try {
       await signInUser(email, password);
       navigate('/');
-    } catch (err: any) {
-      setError(err.message || 'Failed to sign in. Please check your credentials.');
+    } catch (err) {
+      const error = err as Error;
+      setError(error.message || 'Failed to sign in. Please check your credentials.');
     } finally {
       setLoading(false);
     }
@@ -44,8 +45,9 @@ export function AuthPage() {
     try {
       await signUpUser(email, password, name, phone || undefined);
       setMode('verify');
-    } catch (err: any) {
-      setError(err.message || 'Failed to create account. Please try again.');
+    } catch (err) {
+      const error = err as Error;
+      setError(error.message || 'Failed to create account. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -60,8 +62,9 @@ export function AuthPage() {
       await confirmSignUpUser(email, verificationCode);
       await signInUser(email, password);
       navigate('/');
-    } catch (err: any) {
-      setError(err.message || 'Invalid verification code. Please try again.');
+    } catch (err) {
+      const error = err as Error;
+      setError(error.message || 'Invalid verification code. Please try again.');
     } finally {
       setLoading(false);
     }
