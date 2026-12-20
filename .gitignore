@@ -43,3 +43,6 @@ amplify/#current-cloud-backend/
 
 # Misc
 .cache
+
+# Personal/Internal docs
+VIDEO_SCRIPT.md
