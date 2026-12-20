@@ -3,7 +3,9 @@
 import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { dataService } from '@/services';
+import { mockDataService } from '@/services/mockDataService';
 import { Snowflake } from '@/components/Snowflake';
+import { LoadSampleDataModal } from '@/components/LoadSampleDataModal';
 
 // Import pixel art icons
 import characterIcon from '@/assets/icons/character.png';
@@ -21,6 +23,8 @@ export function HomePage() {
     itemsDelivered: 0,
   });
   const [error, setError] = useState('');
+  const [showSampleDataModal, setShowSampleDataModal] = useState(false);
+  const [sampleDataLoaded, setSampleDataLoaded] = useState(mockDataService.isSampleDataLoaded());
 
   useEffect(() => {
     loadStats();
@@ -57,6 +61,14 @@ export function HomePage() {
       if (import.meta.env.DEV) {
         console.error('Failed to load stats:', error);
       }
+    }
+  }
+
+  async function handleLoadSampleData() {
+    const response = await mockDataService.loadSampleData();
+    if (response.success) {
+      setSampleDataLoaded(true);
+      await loadStats();
     }
   }
 
@@ -119,6 +131,16 @@ export function HomePage() {
                 We need items
               </button>
             </div>
+
+            {/* Load Sample Data Button */}
+            {!sampleDataLoaded && (
+              <button
+                onClick={() => setShowSampleDataModal(true)}
+                className="bg-br-royal retro-button px-6 py-3 font-display text-sm uppercase text-white hover:bg-opacity-90"
+              >
+                📦 Load Sample Data
+              </button>
+            )}
           </div>
 
           {/* Pixel Art Character */}
@@ -209,6 +231,13 @@ export function HomePage() {
           </div>
         </div>
       </div>
+
+      {/* Load Sample Data Modal */}
+      <LoadSampleDataModal
+        isOpen={showSampleDataModal}
+        onClose={() => setShowSampleDataModal(false)}
+        onConfirm={handleLoadSampleData}
+      />
     </div>
   );
 }

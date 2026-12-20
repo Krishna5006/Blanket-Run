@@ -176,11 +176,12 @@ const sampleActivityLog: ActivityLogEntry[] = [
 ];
 
 class MockDataService implements DataService {
-  private donations: Donation[] = JSON.parse(JSON.stringify(sampleDonations));
-  private shelterRequests: ShelterRequest[] = JSON.parse(JSON.stringify(sampleShelterRequests));
-  private claims: Claim[] = JSON.parse(JSON.stringify(sampleClaims));
-  private activityLog: ActivityLogEntry[] = JSON.parse(JSON.stringify(sampleActivityLog));
+  private donations: Donation[] = [];
+  private shelterRequests: ShelterRequest[] = [];
+  private claims: Claim[] = [];
+  private activityLog: ActivityLogEntry[] = [];
   private volunteers: Volunteer[] = JSON.parse(JSON.stringify(sampleVolunteers));
+  private sampleDataLoaded: boolean = false;
 
   // Helper to simulate API delay (disabled for instant loading)
   private async delay(ms: number = 0): Promise<void> {
@@ -582,6 +583,35 @@ class MockDataService implements DataService {
   async getVolunteer(id: string): Promise<Volunteer | null> {
     await this.delay();
     return this.volunteers.find(v => v.id === id) || null;
+  }
+
+  // Sample Data Management
+  async loadSampleData(): Promise<ApiResponse<void>> {
+    if (this.sampleDataLoaded) {
+      return { success: false, error: 'Sample data already loaded' };
+    }
+
+    this.donations = JSON.parse(JSON.stringify(sampleDonations));
+    this.shelterRequests = JSON.parse(JSON.stringify(sampleShelterRequests));
+    this.claims = JSON.parse(JSON.stringify(sampleClaims));
+    this.activityLog = JSON.parse(JSON.stringify(sampleActivityLog));
+    this.sampleDataLoaded = true;
+
+    return { success: true };
+  }
+
+  async clearAllData(): Promise<ApiResponse<void>> {
+    this.donations = [];
+    this.shelterRequests = [];
+    this.claims = [];
+    this.activityLog = [];
+    this.sampleDataLoaded = false;
+
+    return { success: true };
+  }
+
+  isSampleDataLoaded(): boolean {
+    return this.sampleDataLoaded;
   }
 }
 
