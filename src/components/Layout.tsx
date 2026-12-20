@@ -4,6 +4,7 @@ import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import characterIcon from '@/assets/icons/character.png';
+import { FallingSnowflakes } from './FallingSnowflakes';
 
 interface LayoutProps {
   children: ReactNode;
@@ -23,8 +24,11 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen bg-br-blue">
+      {/* Falling Snowflakes Animation */}
+      <FallingSnowflakes />
+      
       {/* Header with Navigation on same line */}
-      <header className="bg-br-navy border-b-4 border-black">
+      <header className="bg-br-navy border-b-4 border-black relative z-50">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between py-3">
             {/* Logo */}
@@ -69,7 +73,7 @@ export function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="min-h-[calc(100vh-80px)]">
+      <main className="min-h-[calc(100vh-80px)] relative z-10">
         <div className="container mx-auto px-4 py-10">
           {children}
         </div>

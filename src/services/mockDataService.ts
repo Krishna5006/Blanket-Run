@@ -182,8 +182,8 @@ class MockDataService implements DataService {
   private activityLog: ActivityLogEntry[] = JSON.parse(JSON.stringify(sampleActivityLog));
   private volunteers: Volunteer[] = JSON.parse(JSON.stringify(sampleVolunteers));
 
-  // Helper to simulate API delay
-  private async delay(ms: number = 300): Promise<void> {
+  // Helper to simulate API delay (disabled for instant loading)
+  private async delay(ms: number = 0): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
