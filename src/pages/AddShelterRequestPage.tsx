@@ -96,11 +96,13 @@ export function AddShelterRequestPage() {
       if (response.success) {
         navigate('/shelters');
       } else {
-        setError(response.error || 'Failed to create shelter request');
+        setError(response.error || 'Failed to create shelter request. Please try again.');
       }
     } catch (err) {
-      setError('An error occurred');
-      console.error(err);
+      setError('An error occurred while creating the request. Please try again.');
+      if (import.meta.env.DEV) {
+        console.error('Shelter request creation error:', err);
+      }
     } finally {
       setLoading(false);
     }

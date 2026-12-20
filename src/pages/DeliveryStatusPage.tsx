@@ -12,6 +12,7 @@ export function DeliveryStatusPage() {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [claims, setClaims] = useState<Claim[]>([]);
+  const [error, setError] = useState<string>('');
 
   useEffect(() => {
     loadClaims();
@@ -19,11 +20,15 @@ export function DeliveryStatusPage() {
 
   async function loadClaims() {
     setLoading(true);
+    setError('');
     try {
       const data = await dataService.getClaims();
       setClaims(data);
-    } catch (error) {
-      console.error('Failed to load claims:', error);
+    } catch (err) {
+      setError('Failed to load claims. Please refresh the page and try again.');
+      if (import.meta.env.DEV) {
+        console.error('Failed to load claims:', err);
+      }
     } finally {
       setLoading(false);
     }
@@ -31,16 +36,19 @@ export function DeliveryStatusPage() {
 
   async function handleUpdateStatus(claimId: string, status: 'Picked up' | 'Delivered' | 'Cancelled') {
     setUpdating(true);
+    setError('');
     try {
       const response = await dataService.updateClaimStatus(claimId, status);
       if (response.success) {
         await loadClaims();
       } else {
-        alert(response.error || 'Failed to update status');
+        setError(response.error || 'Failed to update status. Please try again.');
       }
-    } catch (error) {
-      console.error('Failed to update status:', error);
-      alert('An error occurred');
+    } catch (err) {
+      setError('An error occurred while updating status. Please try again.');
+      if (import.meta.env.DEV) {
+        console.error('Failed to update status:', err);
+      }
     } finally {
       setUpdating(false);
     }
@@ -77,6 +85,21 @@ export function DeliveryStatusPage() {
 
   return (
     <div className="max-w-4xl mx-auto">
+      {/* Error State */}
+      {error && (
+        <div className="bg-br-red/10 border-4 border-br-red text-br-red px-6 py-4 mb-6 font-display">
+          <div className="flex items-center justify-between">
+            <span>{error}</span>
+            <button
+              onClick={() => setError('')}
+              className="ml-4 text-br-red font-bold text-xl hover:opacity-70"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {activeClaim && (
         <div className="mb-8">
           <h1 className="text-4xl font-display font-black uppercase text-br-navy mb-2">

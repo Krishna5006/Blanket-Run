@@ -20,6 +20,7 @@ export function HomePage() {
     runsInProgress: 0,
     itemsDelivered: 0,
   });
+  const [error, setError] = useState('');
 
   useEffect(() => {
     loadStats();
@@ -50,13 +51,32 @@ export function HomePage() {
         .reduce((sum, c) => sum + c.quantity, 0);
 
       setStats({ itemsReady, itemsNeeded, runsInProgress, itemsDelivered });
+      setError('');
     } catch (error) {
-      console.error('Failed to load stats:', error);
+      setError('Failed to load statistics. Please refresh the page.');
+      if (import.meta.env.DEV) {
+        console.error('Failed to load stats:', error);
+      }
     }
   }
 
   return (
     <div className="max-w-7xl mx-auto relative">
+      {/* Error State */}
+      {error && (
+        <div className="bg-br-red/10 border-4 border-br-red text-br-red px-6 py-4 mb-6 relative z-20 font-display">
+          <div className="flex items-center justify-between">
+            <span>{error}</span>
+            <button
+              onClick={() => loadStats()}
+              className="ml-4 bg-br-red text-white px-4 py-2 border-2 border-black font-bold uppercase text-sm hover:bg-opacity-90"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Decorative Snowflakes */}
       <Snowflake className="absolute top-16 right-32 opacity-40" size="lg" />
       <Snowflake className="absolute top-32 right-64 opacity-30" size="sm" />

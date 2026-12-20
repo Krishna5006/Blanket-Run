@@ -37,6 +37,7 @@ export function ClaimRunPage() {
 
   async function loadData() {
     setLoading(true);
+    setError('');
     try {
       const [donationsData, sheltersData, volunteersData] = await Promise.all([
         dataService.getDonations(),
@@ -49,9 +50,11 @@ export function ClaimRunPage() {
       if (volunteersData.length > 0) {
         setSelectedVolunteerId(volunteersData[0].id);
       }
-    } catch (error) {
-      console.error('Failed to load data:', error);
-      setError('Failed to load data');
+    } catch (err) {
+      setError('Failed to load data. Please refresh the page and try again.');
+      if (import.meta.env.DEV) {
+        console.error('Failed to load data:', err);
+      }
     } finally {
       setLoading(false);
     }
@@ -109,11 +112,13 @@ export function ClaimRunPage() {
       if (response.success) {
         navigate('/delivery');
       } else {
-        setError(response.error || 'Failed to create claim');
+        setError(response.error || 'Failed to create claim. Please try again.');
       }
     } catch (err) {
-      setError('An error occurred');
-      console.error(err);
+      setError('An error occurred while creating the claim. Please try again.');
+      if (import.meta.env.DEV) {
+        console.error('Claim creation error:', err);
+      }
     } finally {
       setSubmitting(false);
     }

@@ -11,6 +11,7 @@ export function DonationsPage() {
   const navigate = useNavigate();
   const [donations, setDonations] = useState<Donation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     loadDonations();
@@ -21,8 +22,12 @@ export function DonationsPage() {
     try {
       const data = await dataService.getDonations();
       setDonations(data);
+      setError('');
     } catch (error) {
-      console.error('Failed to load donations:', error);
+      setError('Failed to load donations. Please refresh the page and try again.');
+      if (import.meta.env.DEV) {
+        console.error('Failed to load donations:', error);
+      }
     } finally {
       setLoading(false);
     }
@@ -41,6 +46,21 @@ export function DonationsPage() {
 
   return (
     <div className="max-w-6xl mx-auto">
+      {/* Error State */}
+      {error && (
+        <div className="bg-br-red/10 border-4 border-br-red text-br-red px-6 py-4 mb-6 font-display">
+          <div className="flex items-center justify-between">
+            <span>{error}</span>
+            <button
+              onClick={() => loadDonations()}
+              className="ml-4 bg-br-red text-white px-4 py-2 border-2 border-black font-bold uppercase text-sm hover:bg-opacity-90"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-start justify-between mb-6">
         <div>

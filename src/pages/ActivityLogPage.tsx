@@ -8,6 +8,7 @@ import { formatDateTime } from '@/utils/format';
 export function ActivityLogPage() {
   const [loading, setLoading] = useState(true);
   const [activities, setActivities] = useState<ActivityLogEntry[]>([]);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     loadActivityLog();
@@ -18,8 +19,12 @@ export function ActivityLogPage() {
     try {
       const data = await dataService.getActivityLog(100);
       setActivities(data);
+      setError('');
     } catch (error) {
-      console.error('Failed to load activity log:', error);
+      setError('Failed to load activity log. Please refresh the page and try again.');
+      if (import.meta.env.DEV) {
+        console.error('Failed to load activity log:', error);
+      }
     } finally {
       setLoading(false);
     }
@@ -58,6 +63,21 @@ export function ActivityLogPage() {
 
   return (
     <div className="max-w-4xl mx-auto">
+      {/* Error State */}
+      {error && (
+        <div className="bg-br-red/10 border-4 border-br-red text-br-red px-6 py-4 mb-6 font-display">
+          <div className="flex items-center justify-between">
+            <span>{error}</span>
+            <button
+              onClick={() => loadActivityLog()}
+              className="ml-4 bg-br-red text-white px-4 py-2 border-2 border-black font-bold uppercase text-sm hover:bg-opacity-90"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
+
       <h1 className="text-4xl font-display font-black uppercase text-br-navy mb-2">
         Run log
       </h1>

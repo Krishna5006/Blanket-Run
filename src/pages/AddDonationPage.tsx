@@ -96,11 +96,13 @@ export function AddDonationPage() {
       if (response.success) {
         navigate('/donations');
       } else {
-        setError(response.error || 'Failed to create donation');
+        setError(response.error || 'Failed to create donation. Please try again.');
       }
     } catch (err) {
-      setError('An error occurred');
-      console.error(err);
+      setError('An error occurred while creating the donation. Please try again.');
+      if (import.meta.env.DEV) {
+        console.error('Donation creation error:', err);
+      }
     } finally {
       setLoading(false);
     }
