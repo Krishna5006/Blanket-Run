@@ -94,7 +94,7 @@ export function HomePage() {
             <h1 
               className="font-display text-6xl md:text-7xl uppercase text-br-navy mb-6 leading-none tracking-tight"
               style={{
-                textShadow: '3px 0 0 #fff, 6px 0 0 #fff, 9px 0 0 #fff, 0 3px 0 #fff, 0 6px 0 #fff, 0 9px 0 #fff, 3px 3px 0 #fff, 6px 6px 0 #fff, 9px 9px 0 #fff, 3px 6px 0 #fff, 6px 3px 0 #fff, 3px 9px 0 #fff, 9px 3px 0 #fff, 6px 9px 0 #fff, 9px 6px 0 #fff'
+                textShadow: '5px 5px 0 #fff'
               }}
             >
               BLANKET<br />RUN
