@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { Textarea } from '@/components/Textarea';
 import { formatItemType, getItemTypeEmoji } from '@/utils/format';
+import { validateContactInfo, sanitizeName, sanitizeAddress, sanitizeText, validateQuantity } from '@/utils/validation';
 
 const ITEM_TYPES: ItemType[] = ['jackets', 'blankets', 'sweaters', 'gloves', 'scarves', 'hats', 'socks'];
 
@@ -61,32 +62,64 @@ export function AddDonationPage() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setError('');
     
-    if (!formData.donorName.trim()) {
+    // Sanitize all inputs
+    const sanitizedName = sanitizeName(formData.donorName);
+    const sanitizedEmail = formData.donorEmail.trim();
+    const sanitizedPhone = formData.donorPhone.trim();
+    const sanitizedAddress = sanitizeAddress(formData.pickupAddress);
+    const sanitizedArea = sanitizeText(formData.pickupArea);
+    const sanitizedNotes = sanitizeText(formData.notes || '');
+
+    // Validate name
+    if (!sanitizedName) {
       setError('Your name is required');
       return;
     }
-    if (!formData.donorPhone && !formData.donorEmail) {
-      setError('Phone or email is required');
+
+    // Validate contact info (at least one of email or phone)
+    const contactValidation = validateContactInfo(sanitizedEmail, sanitizedPhone);
+    if (!contactValidation.valid) {
+      setError(contactValidation.error || 'Invalid contact information');
       return;
     }
-    if (!formData.pickupArea.trim()) {
+
+    // Validate area
+    if (!sanitizedArea) {
       setError('Area is required');
       return;
     }
-    if (!formData.pickupAddress.trim()) {
+
+    // Validate address
+    if (!sanitizedAddress) {
       setError('Pickup address is required');
       return;
     }
 
+    // Validate items and quantities
     const selectedItems = items.filter(item => item.quantity > 0);
     if (selectedItems.length === 0) {
       setError('Please add at least one item with quantity');
       return;
     }
 
+    // Validate each item quantity
+    for (const item of selectedItems) {
+      const quantityValidation = validateQuantity(item.quantity);
+      if (!quantityValidation.valid) {
+        setError(`${formatItemType(item.type)}: ${quantityValidation.error}`);
+        return;
+      }
+    }
+
     const donationData: DonationFormData = {
-      ...formData,
+      donorName: sanitizedName,
+      donorEmail: sanitizedEmail,
+      donorPhone: sanitizedPhone,
+      pickupAddress: sanitizedAddress,
+      pickupArea: sanitizedArea,
+      notes: sanitizedNotes,
       items: selectedItems,
     };
 

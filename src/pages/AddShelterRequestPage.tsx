@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { Textarea } from '@/components/Textarea';
 import { formatItemType, getItemTypeEmoji } from '@/utils/format';
+import { validateContactInfo, sanitizeName, sanitizeAddress, sanitizeText, validateQuantity } from '@/utils/validation';
 
 const ITEM_TYPES: ItemType[] = ['jackets', 'blankets', 'sweaters', 'gloves', 'scarves', 'hats', 'socks'];
 
@@ -61,32 +62,64 @@ export function AddShelterRequestPage() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setError('');
     
-    if (!formData.shelterName.trim()) {
+    // Sanitize all inputs
+    const sanitizedName = sanitizeName(formData.shelterName);
+    const sanitizedEmail = formData.shelterEmail.trim();
+    const sanitizedPhone = formData.shelterPhone.trim();
+    const sanitizedAddress = sanitizeAddress(formData.deliveryAddress);
+    const sanitizedArea = sanitizeText(formData.deliveryArea);
+    const sanitizedNotes = sanitizeText(formData.notes || '');
+
+    // Validate name
+    if (!sanitizedName) {
       setError('Shelter name is required');
       return;
     }
-    if (!formData.shelterPhone && !formData.shelterEmail) {
-      setError('Phone or email is required');
+
+    // Validate contact info
+    const contactValidation = validateContactInfo(sanitizedEmail, sanitizedPhone);
+    if (!contactValidation.valid) {
+      setError(contactValidation.error || 'Invalid contact information');
       return;
     }
-    if (!formData.deliveryArea.trim()) {
+
+    // Validate area
+    if (!sanitizedArea) {
       setError('Area is required');
       return;
     }
-    if (!formData.deliveryAddress.trim()) {
+
+    // Validate address
+    if (!sanitizedAddress) {
       setError('Drop-off address is required');
       return;
     }
 
+    // Validate items and quantities
     const selectedItems = items.filter(item => item.quantity > 0);
     if (selectedItems.length === 0) {
       setError('Please add at least one item with quantity');
       return;
     }
 
+    // Validate each item quantity
+    for (const item of selectedItems) {
+      const quantityValidation = validateQuantity(item.quantity);
+      if (!quantityValidation.valid) {
+        setError(`${formatItemType(item.type)}: ${quantityValidation.error}`);
+        return;
+      }
+    }
+
     const requestData: ShelterRequestFormData = {
-      ...formData,
+      shelterName: sanitizedName,
+      shelterEmail: sanitizedEmail,
+      shelterPhone: sanitizedPhone,
+      deliveryAddress: sanitizedAddress,
+      deliveryArea: sanitizedArea,
+      notes: sanitizedNotes,
       items: selectedItems,
     };
 
