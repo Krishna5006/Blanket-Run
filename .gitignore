@@ -32,11 +32,14 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# AWS Amplify
-amplify/
+# AWS Amplify - Keep source files, ignore generated
 .amplifyrc
 amplify-backup/
 aws-exports.js
+amplify/.amplify-hosting/
+amplify/backend/amplify-meta.json
+amplify/team-provider-info.json
+amplify/#current-cloud-backend/
 
 # Misc
 .cache
