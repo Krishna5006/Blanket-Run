@@ -114,7 +114,7 @@ export interface ActivityLogEntry {
     claimId?: string;
     itemType?: ItemType;
     quantity?: number;
-    [key: string]: any;
+    [key: string]: string | number | undefined;
   };
   description: string;
 }
